@@ -16,7 +16,7 @@ use std::thread::JoinHandle;
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
-use crate::decode::{Sample, load_sample};
+use crate::decode::{Sample, decode_depth_into, decode_rgb_into, load_sample};
 use crate::error::{Error, Result};
 use crate::lidar::{
     Mat4, augment_lidar, point_count, project_sparse, read_points_into, transform_points,
@@ -196,8 +196,7 @@ fn produce(
 /// Decode a batch in parallel, each worker writing its sample straight into its slot of the
 /// contiguous batch buffers. Collating on one thread afterwards cost ~25 ms per batch
 /// (75 MB of copies and first-touch page faults), more than the parallel decode at 16 threads.
-// shortcut: still one memcpy per sample (decoder buffer -> batch slot); decoding directly into
-// the slot needs a decoder API that writes into a caller's buffer (Step 7 / Step 9 ablation).
+/// Without augmentation the decoders write into the slots directly; with it, the resize does.
 fn load_batch(
     samples: &[SampleMeta],
     indices: &[usize],
@@ -209,7 +208,7 @@ fn load_batch(
         Some(a) => (a.out_width, a.out_height),
         None => (first.width, first.height),
     };
-    // load_sample checks decoded size == manifest size, so equal manifest sizes suffice.
+    // decoding checks decoded size == manifest size, so equal manifest sizes suffice.
     // With augmentation every sample is resized to the output size, so any size works.
     for &i in indices.iter().filter(|_| cfg.augment.is_none()) {
         let meta = &samples[i];
@@ -320,25 +319,28 @@ fn load_one(
     (w, h): (u32, u32),
     (rgb_slot, depth_slot, lidar_slot): Slots<'_>,
 ) -> Result<SampleOut> {
-    let s: Sample = load_sample(meta)?; // an error names its file
-    let (sw, sh) = (s.rgb.width, s.rgb.height);
-    let mut p = match &cfg.augment {
-        Some(a) => AugmentParams::draw(a, cfg.seed, epoch, index as u64, sw, sh),
-        None => AugmentParams::identity(sw, sh),
+    // errors name their file
+    let (mut p, k) = match &cfg.augment {
+        Some(a) => {
+            let s: Sample = load_sample(meta)?;
+            let p =
+                AugmentParams::draw(a, cfg.seed, epoch, index as u64, s.rgb.width, s.rgb.height);
+            let k = augment_into(s, &p, w, h, rgb_slot, depth_slot).map_err(|e| Error::Decode {
+                path: meta.rgb.clone(),
+                msg: e.to_string(),
+            })?;
+            (p, k)
+        }
+        None => {
+            // decoders write straight into the batch slots (load_batch checked the sizes)
+            decode_rgb_into(meta, rgb_slot)?;
+            decode_depth_into(meta, depth_slot)?;
+            (AugmentParams::identity(meta.width, meta.height), meta.k)
+        }
     };
     if !cfg.lidar {
         (p.yaw, p.scale) = (0.0, 1.0); // 3D augmentation only applies with points
     }
-    let k = if cfg.augment.is_some() {
-        augment_into(s, &p, w, h, rgb_slot, depth_slot).map_err(|e| Error::Decode {
-            path: meta.rgb.clone(),
-            msg: e.to_string(),
-        })?
-    } else {
-        rgb_slot.copy_from_slice(&s.rgb.data);
-        depth_slot.copy_from_slice(&s.depth.data);
-        s.k
-    };
     // Metric depth scales by s; the stored values stay, so the scale factor changes instead.
     let depth_scale = meta.depth_scale / p.scale;
     let t_cam_lidar = match lidar_slot {

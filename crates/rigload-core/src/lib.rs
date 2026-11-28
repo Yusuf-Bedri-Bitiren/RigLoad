@@ -8,7 +8,9 @@ mod pipeline;
 mod rng;
 mod transform;
 
-pub use decode::{Depth, Rgb, Sample, decode_depth, decode_rgb, load_sample};
+pub use decode::{
+    Depth, Rgb, Sample, decode_depth, decode_depth_into, decode_rgb, decode_rgb_into, load_sample,
+};
 pub use error::{Error, Result};
 pub use lidar::{
     Mat4, augment_lidar, decode_points, point_count, project_sparse, read_points_into,
@@ -85,6 +87,36 @@ mod tests {
         meta.width = 100;
         let err = load_sample(&meta).unwrap_err();
         assert!(err.to_string().contains("does not match manifest"), "{err}");
+        let mut slot = vec![0; 100 * 375 * 3];
+        let err = decode_rgb_into(&meta, &mut slot).unwrap_err();
+        assert!(err.to_string().contains("does not match manifest"), "{err}");
+    }
+
+    /// Decoding into a slot: 8-bit RGB goes straight in, other colour types are converted like
+    /// decode_rgb does, and depth must be 16-bit.
+    #[test]
+    fn decode_into_slot_matches_decode() {
+        let dir = std::env::temp_dir().join(format!("rigload-into-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let grey = dir.join("grey.png");
+        image::GrayImage::from_fn(5, 3, |x, y| image::Luma([(x * 40 + y) as u8]))
+            .save(&grey)
+            .unwrap();
+        let mut meta = read_manifest(&fixtures().join("manifest.jsonl")).unwrap()[0].clone();
+        let mut slot = vec![0; 1242 * 375 * 3];
+        decode_rgb_into(&meta, &mut slot).unwrap();
+        assert_eq!(slot, decode_rgb(&meta.rgb).unwrap().data);
+        let mut depth = vec![0; 1242 * 375];
+        decode_depth_into(&meta, &mut depth).unwrap();
+        assert_eq!(depth, decode_depth(&meta.depth).unwrap().data);
+
+        (meta.rgb, meta.depth, meta.width, meta.height) = (grey.clone(), grey.clone(), 5, 3);
+        let mut slot = vec![0; 5 * 3 * 3];
+        decode_rgb_into(&meta, &mut slot).unwrap();
+        assert_eq!(slot, decode_rgb(&grey).unwrap().data);
+        let err = decode_depth_into(&meta, &mut [0; 15]).unwrap_err();
+        assert!(err.to_string().contains("16-bit"), "{err}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

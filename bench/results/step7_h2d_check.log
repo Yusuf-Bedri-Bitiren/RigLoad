@@ -1,0 +1,3 @@
+﻿NVIDIA GeForce RTX 3050 Laptop GPU _CudaDeviceProperties(name='NVIDIA GeForce RTX 3050 Laptop GPU', major=8, minor=6, total_memory=4095MB, multi_processor_count=16, uuid=76057bd4-b1d3-9d0d-c841-68e36b6e5ccb, pci_bus_id=1, pci_device_id=0, pci_domain_id=0, L2_cache_size=1MB)
+pinned: median 4.21 ms = 12.6 GB/s, min 4.17 ms
+pageable: median 6.22 ms = 8.5 GB/s, min 5.68 ms

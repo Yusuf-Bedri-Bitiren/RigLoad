@@ -6,6 +6,11 @@ import numpy as np
 import numpy.typing as npt
 
 def hello() -> str: ...
+def to_torch(batch: dict[str, Any], pin_memory: bool = False) -> dict[str, Any]:
+    """Arrays -> torch tensors sharing the same memory (no copy); pin_memory=True copies each
+    once into page-locked memory for async `.to("cuda", non_blocking=True)`. Defined in
+    rigload/__init__.py."""
+
 def decode_rgb(path: str | PathLike[str]) -> npt.NDArray[np.uint8]:
     """(H, W, 3) uint8. Raises OSError if unreadable, ValueError if not decodable."""
 

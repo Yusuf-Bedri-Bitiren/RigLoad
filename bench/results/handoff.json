@@ -1,0 +1,87 @@
+{
+  "env": {
+    "date_utc": "2026-11-28T22:35:26+00:00",
+    "git": "95456a0-dirty",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 12,
+    "cores_logical": 16,
+    "ram_gib": 15.7,
+    "power_plugged": true,
+    "python": "3.13.5",
+    "torch_threads": 12,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "albumentationsx": "2.6.6",
+      "opencv-python-headless": "5.1.0.95",
+      "psutil": "7.2.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
+  },
+  "config": {
+    "manifest": "C:\\CODING\\RigLoad\\data\\synthetic\\manifest_1k.jsonl",
+    "batch_size": 32,
+    "output_size": [
+      640,
+      192
+    ],
+    "lidar": true,
+    "timed_batches": 30,
+    "num_threads": 8,
+    "note": "laptop in use during the run (BelowNormal priority): medians only; mins/maxes are noise (min h2d implies >40 GB/s, impossible on this PCIe link; see step7_h2d_check.log)"
+  },
+  "summary": {
+    "from_numpy_ms": {
+      "median": 0.055150012485682964,
+      "min": 0.037899939343333244,
+      "max": 1.8372999038547277
+    },
+    "pin_memory_ms": {
+      "median": 19.10205010790378,
+      "min": 3.6776999477297068,
+      "max": 46.22669983655214
+    },
+    "h2d_pinned_ms": {
+      "median": 7.913900073617697,
+      "min": 1.7677999567240477,
+      "max": 14.033100102096796
+    },
+    "h2d_pageable_ms": {
+      "median": 15.186000033281744,
+      "min": 2.6068000588566065,
+      "max": 30.48750013113022
+    },
+    "gpu_normalize_ms": {
+      "median": 2.050250070169568,
+      "min": 0.5747000686824322,
+      "max": 10.229900013655424
+    },
+    "cpu_normalize_f32_ms": {
+      "median": 49.80920010711998,
+      "min": 6.863899994641542,
+      "max": 59.039599960669875
+    },
+    "pin_memory_f32_ms": {
+      "median": 7.9474999802187085,
+      "min": 0.946700107306242,
+      "max": 25.717100128531456
+    },
+    "h2d_pinned_f32_ms": {
+      "median": 4.577849991619587,
+      "min": 1.1192001402378082,
+      "max": 8.095100056380033
+    },
+    "batch_mb": {
+      "rgb": 11.79648,
+      "depth": 7.86432,
+      "depth_sparse": 7.86432,
+      "points": 53.086752000000004
+    },
+    "pin_gb_per_s": 4.220063896002741,
+    "h2d_pinned_gb_per_s": 10.186111935976182,
+    "h2d_pageable_gb_per_s": 5.308301845339817
+  }
+}

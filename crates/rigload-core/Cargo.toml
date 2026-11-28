@@ -16,6 +16,9 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 rayon = "1"
 # SIMD crop + antialiased resize for RGB (Step 6); its default feature is just `std`
 fast_image_resize = "6"
+# safe &mut [u16] / [f32] -> &mut [u8] views, so decoders and file reads write straight into
+# batch buffers (Step 7); already in the tree via `image`
+bytemuck = "1"
 
 [dev-dependencies]
 # decode micro-benchmarks; no plots, no rayon

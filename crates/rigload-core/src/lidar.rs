@@ -63,11 +63,9 @@ pub fn read_points_into(path: &Path, out: &mut [f32]) -> Result<()> {
             ),
         });
     }
-    // SAFETY: a [f32] is a valid [u8] of 4x its length (same allocation, u8 has alignment 1,
-    // every byte pattern is a valid u8 and every 32-bit pattern a valid f32).
-    let raw =
-        unsafe { std::slice::from_raw_parts_mut(out.as_mut_ptr().cast::<u8>(), out.len() * 4) };
-    file.read_exact(raw).map_err(io_err(path))?;
+    // view the floats as bytes (bytemuck checks it's sound: any bit pattern is a valid f32)
+    file.read_exact(bytemuck::cast_slice_mut(out))
+        .map_err(io_err(path))?;
     for v in out.iter_mut() {
         *v = f32::from_bits(u32::from_le(v.to_bits())); // no-op on little-endian CPUs
     }
