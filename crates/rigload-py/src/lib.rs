@@ -124,7 +124,8 @@ impl EpochIterator {
 
 /// {"rgb": (B,H,W,3) uint8, "depth": (B,H,W) uint16, "K": (B,3,3) float64,
 ///  "depth_scale": (B,) float64, "ids": list[str], "indices": (B,) int64}, and with LiDAR
-/// "depth_sparse": (B,H,W) uint16, "points": (N,4) float32, "point_offsets": (B+1,) int64,
+/// "depth_sparse": (B,H,W) uint16, "points": (N,D) float32 (D = manifest lidar_dims),
+/// "point_offsets": (B+1,) int64,
 /// "T_cam_lidar": (B,4,4) float64. Large buffers are moved, not copied.
 fn batch_dict(py: Python<'_>, b: Batch) -> PyResult<Bound<'_, PyDict>> {
     let (n, h, w) = (b.indices.len(), b.height as usize, b.width as usize);
@@ -138,7 +139,7 @@ fn batch_dict(py: Python<'_>, b: Batch) -> PyResult<Bound<'_, PyDict>> {
     out.set_item("indices", PyArray1::from_vec(py, indices))?;
     out.set_item("depth_scale", PyArray1::from_vec(py, b.depth_scale))?;
     if !b.point_offsets.is_empty() {
-        let n_points = b.points.len() / 4;
+        let n_points = b.points.len() / b.point_dims;
         let offsets: Vec<i64> = b.point_offsets.iter().map(|&o| o as i64).collect();
         let t: Vec<f64> = b.t_cam_lidar.iter().flatten().flatten().copied().collect();
         out.set_item(
@@ -147,7 +148,7 @@ fn batch_dict(py: Python<'_>, b: Batch) -> PyResult<Bound<'_, PyDict>> {
         )?;
         out.set_item(
             "points",
-            PyArray1::from_vec(py, b.points).reshape([n_points, 4])?,
+            PyArray1::from_vec(py, b.points).reshape([n_points, b.point_dims])?,
         )?;
         out.set_item("point_offsets", PyArray1::from_vec(py, offsets))?;
         out.set_item("T_cam_lidar", PyArray1::from_vec(py, t).reshape([n, 4, 4])?)?;

@@ -37,12 +37,13 @@ warnings.filterwarnings("ignore", message="The image decoding", category=Depreca
 class TorchvisionRGBD(Dataset):
     def __init__(self, manifest: str, seed: int = 0, epoch: int = 0, augment: bool = True,
                  depth_interpolation: InterpolationMode = InterpolationMode.NEAREST_EXACT,
-                 lidar: bool = False):
+                 lidar: bool = False, out_size: tuple[int, int] = (OUT_W, OUT_H)):
         # Mask resize defaults to legacy NEAREST, which is offset from the RGB's bilinear
         # resize (see docs/PRIOR_ART.md); NEAREST_EXACT matches the half-pixel convention.
         self.rows = read_manifest(manifest)
         self.seed, self.epoch, self.augment, self.lidar = seed, epoch, augment, lidar
         self.depth_interpolation = depth_interpolation
+        self.out_size = out_size  # (width, height); passed explicitly so spawned workers see it
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -54,11 +55,11 @@ class TorchvisionRGBD(Dataset):
         k = np.array(row["K"])
         p = None
         if self.augment:
-            p = draw_params(self.seed, self.epoch, i, row["width"], row["height"])
-            rgb, depth, k = augment(rgb, depth, k, p, self.depth_interpolation)
+            p = draw_params(self.seed, self.epoch, i, row["width"], row["height"], *self.out_size)
+            rgb, depth, k = augment(rgb, depth, k, p, self.depth_interpolation, self.out_size)
         out = {"rgb": rgb, "depth": depth.as_subclass(torch.Tensor), "K": torch.from_numpy(k)}
         if self.lidar:
-            points = np.fromfile(row["lidar"], dtype="<f4").reshape(-1, 4)
+            points = np.fromfile(row["lidar"], dtype="<f4").reshape(-1, row.get("lidar_dims", 4))
             t = np.array(row["T_cam_lidar"])
             scale = 1.0
             if p is not None:
@@ -83,16 +84,18 @@ def collate_lidar(samples: list[dict]) -> dict:
 
 
 def augment(rgb, depth, k, p: dict,
-            depth_interpolation: InterpolationMode = InterpolationMode.NEAREST_EXACT):
+            depth_interpolation: InterpolationMode = InterpolationMode.NEAREST_EXACT,
+            out_size: tuple[int, int] = (OUT_W, OUT_H)):
     """The baseline's transforms for explicit parameters: rgb 3xHxW uint8, depth a 1xHxW
     `tv_tensors.Mask`. Also used by tests to compare rigload against the same ops."""
+    out_w, out_h = out_size
     rgb = F.crop(rgb, p["y0"], p["x0"], p["h"], p["w"])
     depth = F.crop(depth, p["y0"], p["x0"], p["h"], p["w"])
-    rgb = F.resize(rgb, [OUT_H, OUT_W], antialias=True)
-    depth = F.resize(depth, [OUT_H, OUT_W], interpolation=depth_interpolation)
+    rgb = F.resize(rgb, [out_h, out_w], antialias=True)
+    depth = F.resize(depth, [out_h, out_w], interpolation=depth_interpolation)
     if p["flip"]:
         rgb, depth = F.horizontal_flip(rgb), F.horizontal_flip(depth)
     rgb = F.adjust_brightness(rgb, p["brightness"])
     rgb = F.adjust_contrast(rgb, p["contrast"])
     rgb = F.adjust_saturation(rgb, p["saturation"])
-    return rgb, depth, update_k(k, p)
+    return rgb, depth, update_k(k, p, out_w, out_h)

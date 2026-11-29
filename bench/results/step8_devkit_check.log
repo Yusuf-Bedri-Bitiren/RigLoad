@@ -1,0 +1,4 @@
+﻿61 camera samples, 216415 in-image points compared one to one
+  vs devkit steps in float64: max |du| 5.28e-10 px, max |dv| 1.28e-10 px, max |dz| 9.09e-13 m
+  vs devkit steps in float32: max |du| 1.57e-01 px, max |dv| 5.00e-02 px, max |dz| 3.41e-04 m
+OK: identical to the devkit's math (float64); the float32 gap is the devkit's rounding

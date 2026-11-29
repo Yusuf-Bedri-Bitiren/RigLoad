@@ -37,7 +37,8 @@ class EpochIterator(Iterator[dict[str, Any]]):
     """One epoch of batches: {"rgb": (B, H, W, 3) uint8, "depth": (B, H, W) uint16,
     "K": (B, 3, 3) float64, "depth_scale": (B,) float64, "ids": list[str],
     "indices": (B,) int64}; with lidar=True also "depth_sparse" (B, H, W) uint16,
-    "points" (N, 4) float32, "point_offsets" (B + 1,) int64, "T_cam_lidar" (B, 4, 4)."""
+    "points" (N, D) float32 (D = manifest `lidar_dims`: 4 KITTI, 5 nuScenes; x, y, z
+    first), "point_offsets" (B + 1,) int64, "T_cam_lidar" (B, 4, 4)."""
 
     def __iter__(self) -> EpochIterator: ...
     def __next__(self) -> dict[str, Any]: ...
@@ -58,7 +59,7 @@ class Loader:
     kept consistent: projecting batch["points"] with batch["T_cam_lidar"] and batch["K"]
     lands on the augmented image, at depth matching batch["depth"] / batch["depth_scale"].
     Batches then also hold "depth_sparse" (the points re-projected, nearest wins),
-    "points" (N, 4) float32 for all samples, and "point_offsets" (B + 1,): sample j owns
+    "points" (N, lidar_dims) float32 for all samples, and "point_offsets" (B + 1,): sample j owns
     rows point_offsets[j]:point_offsets[j + 1]."""
 
     def __init__(

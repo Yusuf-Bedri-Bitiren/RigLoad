@@ -23,8 +23,8 @@ use crate::transform::{AugmentParams, Intrinsics};
 
 pub type Mat4 = [[f64; 4]; 4];
 
-// Points are flat float32 slices, 4 values per point: x, y, z, intensity (KITTI velodyne
-// layout), in the LiDAR frame.
+// Points are flat float32 slices, `dims` values per point, x, y, z first, in the LiDAR frame:
+// KITTI velodyne has 4 (+ intensity), nuScenes 5 (+ intensity, ring). Only x, y, z change.
 
 fn io_err(path: &Path) -> impl FnOnce(std::io::Error) -> Error + '_ {
     |source| Error::Io {
@@ -33,23 +33,22 @@ fn io_err(path: &Path) -> impl FnOnce(std::io::Error) -> Error + '_ {
     }
 }
 
-/// Number of points in a KITTI-style `.bin` (little-endian float32 x, y, z, intensity per
-/// point), from its size alone, so the batch buffer can be sized before reading.
-pub fn point_count(path: &Path) -> Result<usize> {
+/// Number of points in a `.bin` of little-endian float32 points with `dims` values each, from
+/// its size alone, so the batch buffer can be sized before reading.
+pub fn point_count(path: &Path, dims: usize) -> Result<usize> {
     let bytes = std::fs::metadata(path).map_err(io_err(path))?.len();
-    if bytes % 16 != 0 {
+    let point = 4 * dims as u64;
+    if bytes % point != 0 {
         return Err(Error::Decode {
             path: path.to_path_buf(),
-            msg: format!(
-                "{bytes} bytes is not a whole number of (x, y, z, intensity) float32 points"
-            ),
+            msg: format!("{bytes} bytes is not a whole number of {dims}-value float32 points"),
         });
     }
-    Ok((bytes / 16) as usize)
+    Ok((bytes / point) as usize)
 }
 
-/// Read a `.bin` straight into `out` (4 floats per point; `out.len()` must match the file), with
-/// no intermediate buffer: the file's bytes land in their final place in the batch.
+/// Read a `.bin` straight into `out` (`out.len()` floats must match the file), with no
+/// intermediate buffer: the file's bytes land in their final place in the batch.
 pub fn read_points_into(path: &Path, out: &mut [f32]) -> Result<()> {
     use std::io::Read;
     let mut file = std::fs::File::open(path).map_err(io_err(path))?;
@@ -73,8 +72,8 @@ pub fn read_points_into(path: &Path, out: &mut [f32]) -> Result<()> {
 }
 
 /// Read a whole `.bin` into a new buffer (tests and one-off use; the loader reads in place).
-pub fn decode_points(path: &Path) -> Result<Vec<f32>> {
-    let mut out = vec![0.0; point_count(path)? * 4];
+pub fn decode_points(path: &Path, dims: usize) -> Result<Vec<f32>> {
+    let mut out = vec![0.0; point_count(path, dims)? * dims];
     read_points_into(path, &mut out)?;
     Ok(out)
 }
@@ -130,9 +129,9 @@ pub fn augment_lidar(t_cam_lidar: &Mat4, p: &AugmentParams) -> (Mat4, Mat4) {
     (a, t2)
 }
 
-/// Apply a 4x4 transform to every point's (x, y, z); intensity is unchanged.
-pub fn transform_points(points: &mut [f32], a: &Mat4) {
-    for pt in points.as_chunks_mut::<4>().0 {
+/// Apply a 4x4 transform to every point's (x, y, z); the other values are unchanged.
+pub fn transform_points(points: &mut [f32], dims: usize, a: &Mat4) {
+    for pt in points.chunks_exact_mut(dims) {
         let (x, y, z) = (pt[0] as f64, pt[1] as f64, pt[2] as f64);
         for (i, v) in pt.iter_mut().take(3).enumerate() {
             *v = (a[i][0] * x + a[i][1] * y + a[i][2] * z + a[i][3]) as f32;
@@ -144,8 +143,10 @@ pub fn transform_points(points: &mut [f32], a: &Mat4) {
 /// point goes to the pixel nearest its projection (pixel centres at integers), the nearest
 /// point wins, depth is stored as round(z · depth_scale) like the dense depth. Points with
 /// z <= 0.1 m or depth beyond what uint16 holds are dropped; 0 = no point.
+#[allow(clippy::too_many_arguments)] // plain inputs of one projection; a struct adds nothing
 pub fn project_sparse(
     points: &[f32],
+    dims: usize,
     t_cam_lidar: &Mat4,
     k: &Intrinsics,
     width: u32,
@@ -156,7 +157,7 @@ pub fn project_sparse(
     assert_eq!(depth.len(), width as usize * height as usize);
     depth.fill(0);
     let t = t_cam_lidar;
-    for pt in points.as_chunks::<4>().0 {
+    for pt in points.chunks_exact(dims) {
         let (x, y, z) = (pt[0] as f64, pt[1] as f64, pt[2] as f64);
         let c = |i: usize| t[i][0] * x + t[i][1] * y + t[i][2] * z + t[i][3];
         let (xc, yc, zc) = (c(0), c(1), c(2));
@@ -298,9 +299,31 @@ mod tests {
             10.0, 0.0, 1.0, 0.0,
         ];
         let mut d = vec![7u16; 25]; // stale values must be cleared
-        project_sparse(&points, &t, &k, 5, 5, 256.0, &mut d);
+        project_sparse(&points, 4, &t, &k, 5, 5, 256.0, &mut d);
         assert_eq!(d[2 * 5 + 2], 768);
         assert_eq!(d.iter().filter(|&&v| v > 0).count(), 1);
+
+        // the same points with a 5th value each (nuScenes ring index) give the same image
+        let five: Vec<f32> = points
+            .chunks(4)
+            .flat_map(|p| [p, &[9.0]].concat())
+            .collect();
+        let mut d5 = vec![0u16; 25];
+        project_sparse(&five, 5, &t, &k, 5, 5, 256.0, &mut d5);
+        assert_eq!(d5, d);
+    }
+
+    #[test]
+    fn transform_moves_only_xyz() {
+        let mut pts = [1.0f32, 2.0, 3.0, 0.5, 7.0, -1.0, 0.0, 4.0, 0.25, 31.0];
+        let shift = [
+            [1.0, 0.0, 0.0, 10.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, -1.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ];
+        transform_points(&mut pts, 5, &shift);
+        assert_eq!(pts, [11.0, 2.0, 2.0, 0.5, 7.0, 9.0, 0.0, 3.0, 0.25, 31.0]);
     }
 
     #[test]
@@ -314,12 +337,13 @@ mod tests {
             .collect();
         std::fs::write(&good, &vals).unwrap();
         std::fs::write(&bad, &vals[..10]).unwrap();
-        assert_eq!(decode_points(&good).unwrap(), [1.0, 2.0, 3.0, 0.5]);
+        assert_eq!(decode_points(&good, 4).unwrap(), [1.0, 2.0, 3.0, 0.5]);
+        assert!(decode_points(&good, 5).is_err()); // 16 bytes are not whole 5-value points
         // the loader sizes its buffer first; a file that changed size since must not be read
         let mut short = [0.0f32; 2];
         assert!(read_points_into(&good, &mut short).is_err());
         assert!(
-            decode_points(&bad)
+            decode_points(&bad, 4)
                 .unwrap_err()
                 .to_string()
                 .contains("bad.bin")

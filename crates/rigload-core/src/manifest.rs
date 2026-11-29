@@ -16,6 +16,10 @@ pub struct SampleMeta {
     pub depth_sparse: Option<PathBuf>,
     #[serde(default)]
     pub lidar: Option<PathBuf>,
+    /// float32 values per LiDAR point, x y z first: 4 for KITTI (x y z intensity), 5 for
+    /// nuScenes (+ ring). File sizes can't tell them apart (both divide most files).
+    #[serde(default = "default_lidar_dims")]
+    pub lidar_dims: usize,
     pub width: u32,
     pub height: u32,
     /// Camera intrinsics, row-major 3x3; pixel centres at integer coordinates.
@@ -26,6 +30,10 @@ pub struct SampleMeta {
     pub t_cam_lidar: Option<[[f64; 4]; 4]>,
     /// depth metres = stored value / depth_scale; 0 = invalid.
     pub depth_scale: f64,
+}
+
+fn default_lidar_dims() -> usize {
+    4
 }
 
 /// Parse a manifest; relative file paths are resolved against the manifest's directory.
@@ -56,6 +64,12 @@ pub fn read_manifest(path: &Path) -> Result<Vec<SampleMeta>> {
         }
         if m.k.iter().flatten().any(|v| !v.is_finite()) {
             return Err(bad(i + 1, "K has a non-finite value".into()));
+        }
+        if !(3..=64).contains(&m.lidar_dims) {
+            return Err(bad(
+                i + 1,
+                "lidar_dims must be 3..=64 (x, y, z first)".into(),
+            ));
         }
         m.rgb = base.join(&m.rgb);
         m.depth = base.join(&m.depth);

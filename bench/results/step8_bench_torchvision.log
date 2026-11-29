@@ -1,0 +1,25 @@
+﻿workers=0 repeat=0 44 samples/s
+workers=0 repeat=1 44 samples/s
+workers=0 repeat=2 44 samples/s
+workers=0 repeat=3 45 samples/s
+workers=0 repeat=4 45 samples/s
+workers=2 repeat=0 97 samples/s
+workers=2 repeat=1 95 samples/s
+workers=2 repeat=2 95 samples/s
+workers=2 repeat=3 96 samples/s
+workers=2 repeat=4 96 samples/s
+workers=4 repeat=0 159 samples/s
+workers=4 repeat=1 164 samples/s
+workers=4 repeat=2 163 samples/s
+workers=4 repeat=3 164 samples/s
+workers=4 repeat=4 163 samples/s
+workers=6: stopped, available RAM fell below 1.5 GB; not trying more workers
+
+torchvision (aug) -> bench\results\torchvision_nuscenes_aug_lidar.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 44 (44–45) | 722 | 794 | 1193 | 779 |
+| 2 | 96 (95–97) | 326 | 687 | 231 | 2270 |
+| 4 | 163 (159–164) | 17 | 784 | 447 | 3771 |
+| 6 | skipped: low memory | | | | |

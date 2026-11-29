@@ -43,9 +43,10 @@ pub struct LoaderConfig {
 
 /// One collated batch. Buffers are contiguous, row-major:
 /// rgb `[B, H, W, 3]`, depth `[B, H, W]`, k `[B][3][3]`, depth_scale `[B]`.
-/// With LiDAR: depth_sparse `[B, H, W]`, points `[N, 4]` (x, y, z, intensity, LiDAR frame)
-/// for all samples back to back, sample j owning rows `point_offsets[j]..point_offsets[j+1]`,
-/// and t_cam_lidar `[B][4][4]`. Otherwise those are empty.
+/// With LiDAR: depth_sparse `[B, H, W]`, points `[N, point_dims]` (x, y, z, then e.g.
+/// intensity; LiDAR frame) for all samples back to back, sample j owning rows
+/// `point_offsets[j]..point_offsets[j+1]`, and t_cam_lidar `[B][4][4]`. Otherwise those are
+/// empty.
 #[derive(Debug)]
 pub struct Batch {
     pub indices: Vec<usize>,
@@ -59,6 +60,7 @@ pub struct Batch {
     pub depth_scale: Vec<f64>,
     pub depth_sparse: Vec<u16>,
     pub points: Vec<f32>,
+    pub point_dims: usize,
     pub point_offsets: Vec<usize>,
     pub t_cam_lidar: Vec<Mat4>,
 }
@@ -228,13 +230,22 @@ fn load_batch(
     let mut depth = vec![0u16; px * n];
     // Points: sized from the file sizes first, so each worker reads its sample's points
     // straight into its slice of the batch buffer (no per-sample buffer, no concat copy).
+    let dims = first.lidar_dims;
+    let mut batch_samples = indices.iter().map(|&i| &samples[i]);
+    if let Some(m) = batch_samples.find(|m| cfg.lidar && m.lidar_dims != dims) {
+        return Err(Error::Config(format!(
+            "sample {} has lidar_dims {}, but its batch has {dims}; all samples in a batch \
+             must share one point layout",
+            m.id, m.lidar_dims
+        )));
+    }
     let point_lens: Vec<usize> = if cfg.lidar {
         indices
             .par_iter()
             .map(|&i| {
                 let meta = &samples[i];
                 let path = meta.lidar.as_ref().filter(|_| meta.t_cam_lidar.is_some());
-                Ok(point_count(path.ok_or_else(|| missing_lidar(meta))?)? * 4)
+                Ok(point_count(path.ok_or_else(|| missing_lidar(meta))?, dims)? * dims)
             })
             .collect::<Result<_>>()?
     } else {
@@ -273,7 +284,7 @@ fn load_batch(
     if cfg.lidar {
         point_offsets.push(0);
         for len in &point_lens {
-            point_offsets.push(point_offsets.last().unwrap() + len / 4);
+            point_offsets.push(point_offsets.last().unwrap() + len / dims);
         }
     }
     Ok(Batch {
@@ -287,6 +298,7 @@ fn load_batch(
         depth_scale: outs.iter().map(|o| o.depth_scale).collect(),
         depth_sparse,
         points,
+        point_dims: dims,
         point_offsets,
         t_cam_lidar: outs.iter().filter_map(|o| o.t_cam_lidar).collect(),
     })
@@ -351,8 +363,8 @@ fn load_one(
             let (path, t) = path.zip(t).ok_or_else(|| missing_lidar(meta))?;
             read_points_into(path, points)?;
             let (a, t2) = augment_lidar(&t, &p);
-            transform_points(points, &a);
-            project_sparse(points, &t2, &k, w, h, depth_scale, sparse);
+            transform_points(points, meta.lidar_dims, &a);
+            project_sparse(points, meta.lidar_dims, &t2, &k, w, h, depth_scale, sparse);
             Some(t2)
         }
     };
@@ -557,7 +569,8 @@ mod tests {
         assert_eq!(b.point_offsets.len(), 5);
         for (j, &i) in b.indices.iter().enumerate() {
             let m = &samples[i];
-            let raw = crate::lidar::decode_points(m.lidar.as_ref().unwrap()).unwrap();
+            let raw = crate::lidar::decode_points(m.lidar.as_ref().unwrap(), 4).unwrap();
+            assert_eq!(b.point_dims, 4);
             let (lo, hi) = (b.point_offsets[j] * 4, b.point_offsets[j + 1] * 4);
             assert_eq!(hi - lo, raw.len());
             // T⁻¹·T is identity only to ~1e-16, so values may move by one float32 ulp
@@ -592,6 +605,22 @@ mod tests {
             .unwrap()
             .unwrap_err();
         assert!(err.to_string().contains("no lidar path"), "{err}");
+    }
+
+    #[test]
+    fn mixed_point_layouts_in_a_batch_are_a_config_error() {
+        let mut samples = fixtures();
+        samples[1].lidar_dims = 5;
+        let mut c = cfg(2, false);
+        (c.shuffle, c.lidar) = (false, true);
+        let err = Loader::new(samples, c)
+            .unwrap()
+            .epoch()
+            .next()
+            .unwrap()
+            .unwrap_err();
+        assert!(matches!(err, Error::Config(_)), "{err}");
+        assert!(err.to_string().contains("lidar_dims"), "{err}");
     }
 
     #[test]

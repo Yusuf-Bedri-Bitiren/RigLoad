@@ -46,11 +46,13 @@ sys.path.insert(0, str(ROOT / "bench"))
 from common import OUT_H, OUT_W, read_manifest  # noqa: E402
 
 
-def make_dataset(name: str, manifest: str, augment: bool, seed: int, lidar: bool = False):
+def make_dataset(name: str, manifest: str, augment: bool, seed: int, lidar: bool = False,
+                 out_size: tuple[int, int] = (OUT_W, OUT_H)):
     if name == "torchvision":
         from baseline_torch import TorchvisionRGBD
 
-        return TorchvisionRGBD(manifest, seed=seed, augment=augment, lidar=lidar)
+        return TorchvisionRGBD(manifest, seed=seed, augment=augment, lidar=lidar,
+                               out_size=out_size)
     if name == "albumentations":
         from baseline_albu import AlbumentationsRGBD
 
@@ -106,10 +108,10 @@ def make_loader(a, dataset, workers: int):
     if a.loader == "rigload":
         import rigload
 
-        # augment defaults (crop scale, 640x192, flip, jitter) equal bench/common.py's
+        # augment defaults (crop scale, flip, jitter) equal bench/common.py's
         return rigload.Loader(a.manifest, batch_size=a.batch_size, num_threads=workers,
                               prefetch=2, seed=a.seed, shuffle=True, drop_last=True,
-                              augment=not a.no_augment, out_size=(OUT_W, OUT_H),
+                              augment=not a.no_augment, out_size=a.out_size,
                               lidar=a.lidar)
     return make_dataloader(dataset, workers, a.batch_size, a.seed)
 
@@ -307,12 +309,17 @@ def main() -> None:
     p.add_argument("--samples", type=int,
                    help="use only the manifest's first N rows (so the data fits in RAM; the "
                         "10k LiDAR set is ~16 GB)")
+    p.add_argument("--out-size", default=f"{OUT_W},{OUT_H}",
+                   help="augmented output width,height (nuScenes: 704,256 as in BEVFusion)")
     p.add_argument("--out", help="results JSON (default bench/results/<loader>_<mode>.json)")
     a = p.parse_args()
+    a.out_size = tuple(int(v) for v in a.out_size.split(","))
 
     mode = ("noaug" if a.no_augment else "aug") + ("_lidar" if a.lidar else "")
     if a.lidar and a.loader == "albumentations":
         p.error("--lidar is implemented for the torchvision baseline and rigload only")
+    if a.out_size != (OUT_W, OUT_H) and a.loader == "albumentations":
+        p.error("--out-size is implemented for the torchvision baseline and rigload only")
     out = Path(a.out or ROOT / "bench" / "results" / f"{a.loader}_{mode}.json")
     workers = [int(w) for w in a.workers.split(",")]
     if a.samples:
@@ -324,7 +331,8 @@ def main() -> None:
     gb = 0.0 if a.no_warm_cache else warm_page_cache(a.manifest, a.lidar)
 
     dataset = None if a.loader == "rigload" else make_dataset(
-        a.loader, a.manifest, augment=not a.no_augment, seed=a.seed, lidar=a.lidar)
+        a.loader, a.manifest, augment=not a.no_augment, seed=a.seed, lidar=a.lidar,
+        out_size=a.out_size)
     n_samples = len(read_manifest(a.manifest))
     env = environment()
     env["available_ram_gib_at_start"] = round(psutil.virtual_memory().available / 2**30, 1)
@@ -371,7 +379,7 @@ def write_report(out: Path, env: dict, a, n_samples: int, gb: float, results: li
             "manifest": a.manifest,
             "n_samples": n_samples,
             "batch_size": a.batch_size,
-            "output_size": None if a.no_augment else [OUT_W, OUT_H],
+            "output_size": None if a.no_augment else list(a.out_size),
             "warmup_batches": f"max({a.warmup}, 2 * workers)",
             "timed_batches": a.batches,
             "repeats": a.repeats,

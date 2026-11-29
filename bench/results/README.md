@@ -208,6 +208,37 @@ stays in RAM), 100 timed batches × 7 repeats, plugged in, throttling off. Files
 - The NumPy projection was checked for a faster form (`np.minimum.at`): identical output, no
   faster, so the baseline is not handicapped by it.
 
+## Step 8: real data (nuScenes mini), augmentation + LiDAR
+
+All 2424 camera samples (404 keyframes × 6 cameras; 1600×900 JPEG, 5-value LiDAR points,
+depth PNGs rendered from LiDAR), output 704×256, batch 32, 5 repeats × 60 batches, warm page
+cache (0.7 GB of files), plugged in, power throttling off. Files:
+`rigload_nuscenes_aug_lidar.json`, `torchvision_nuscenes_aug_lidar.json`, logs
+`step8_bench_*.log`. Only 4 GB of RAM was free when the run started (other apps open).
+
+| loader | workers / threads | samples/s median (min–max) | batch p99 ms | CPU % | peak RSS MB |
+|---|---:|---:|---:|---:|---:|
+| torchvision + NumPy | 0 | 44 (44–45) | 794 | 1193 | 779 |
+| torchvision + NumPy | 2 | 96 (95–97) | 687 | 231 | 2270 |
+| torchvision + NumPy | 4 | 163 (159–164) | 784 | 447 | 3771 |
+| torchvision + NumPy | 6 | stopped: free RAM < 1.5 GB | | | |
+| rigload | 1 | 79 (78–80) | 429 | 118 | 592 |
+| rigload | 2 | 158 (149–159) | 218 | 217 | 597 |
+| rigload | 4 | 292 (287–292) | 123 | 408 | 611 |
+| rigload | 8 | 413 (407–416) | 86 | 756 | 622 |
+| rigload | 12 | 469 (452–470) | 83 | 1066 | 660 |
+| rigload | 16 | 479 (475–493) | 109 | 1371 | 677 |
+
+- **At equal parallelism rigload is 1.65–1.79× torchvision** (158 vs 96 at 2, 292 vs 163 at 4)
+  at about the same CPU %, with 6.2× less memory at 4 (0.61 vs 3.77 GB).
+- **Best against best: 479 vs 163 samples/s (2.9×)**, but torchvision's best is capped by this
+  laptop's RAM, not by its speed; with more free memory it would go further.
+- **The gap is smaller than on synthetic data** (2.7–2.8× in Step 11). Likely cause, not
+  measured separately here: the 1600×900 JPEGs are 3× the pixels of the synthetic 1242×375
+  ones, and JPEG decode is the one stage where rigload's decoder is slower (0.80× in Step 4).
+  A per-stage profile on nuScenes belongs in the Step 9 ablation (including `turbojpeg`).
+- `num_workers=0` again uses ~12 cores (1193 % CPU) for 44 samples/s.
+
 ## Numbers to beat
 
 | setting | best baseline | at | cost |
@@ -220,6 +251,8 @@ stays in RAM), 100 timed batches × 7 repeats, plugged in, throttling off. Files
 | *rigload (Step 6), with augmentation* | *811 / 1121 samples/s* | *8 / 16 threads* | *743 / 1380 % CPU, 0.58 / 0.61 GB RSS* |
 | with augmentation + LiDAR, torchvision | 65 samples/s | 2 workers (4 stopped: RAM) | 229 % CPU, 2.35 GB RSS |
 | *rigload (Step 11), augmentation + LiDAR* | *180 / 470 / 581 samples/s* | *2 / 8 / 16 threads* | *0.61–0.66 GB RSS* |
+| nuScenes mini, augmentation + LiDAR, torchvision | 163 samples/s | 4 workers (6 stopped: RAM) | 447 % CPU, 3.77 GB RSS |
+| *rigload (Step 8), nuScenes mini, augmentation + LiDAR* | *292 / 413 / 479 samples/s* | *4 / 8 / 16 threads* | *0.61–0.68 GB RSS* |
 
 ## Reading notes
 

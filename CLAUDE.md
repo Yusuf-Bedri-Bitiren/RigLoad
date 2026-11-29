@@ -358,7 +358,7 @@ Steps 0–5 are fixed. From Step 6 on, each step starts with decisions the user 
 | JPEG decoder | **Decided:** pure Rust `image` (= zune-jpeg); revisit `turbojpeg` in the Step 9 ablation | Step 4 |
 | Depth resize policy | **Decided:** nearest-exact; sparse-aware pooling revisited in Step 11 | Step 6 |
 | Output dtype and normalization | `uint8` / `float32`; Rust / GPU | Step 7 |
-| Real dataset | KITTI depth completion / nuScenes mini | Step 8 |
+| Real dataset | **Decided:** nuScenes mini (all 10 scenes, ~4 GB); a KITTI subset only if dense depth GT is ever needed | Step 8 |
 | Windows wheels | Yes / no | Step 12 |
 
 ---
