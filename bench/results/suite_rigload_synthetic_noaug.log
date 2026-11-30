@@ -1,0 +1,41 @@
+workers=1 repeat=0 272 samples/s
+workers=1 repeat=1 281 samples/s
+workers=1 repeat=2 273 samples/s
+workers=1 repeat=3 295 samples/s
+workers=1 repeat=4 298 samples/s
+workers=2 repeat=0 583 samples/s
+workers=2 repeat=1 570 samples/s
+workers=2 repeat=2 580 samples/s
+workers=2 repeat=3 575 samples/s
+workers=2 repeat=4 576 samples/s
+workers=4 repeat=0 978 samples/s
+workers=4 repeat=1 958 samples/s
+workers=4 repeat=2 994 samples/s
+workers=4 repeat=3 986 samples/s
+workers=4 repeat=4 983 samples/s
+workers=8 repeat=0 1432 samples/s
+workers=8 repeat=1 1393 samples/s
+workers=8 repeat=2 1415 samples/s
+workers=8 repeat=3 1434 samples/s
+workers=8 repeat=4 1420 samples/s
+workers=12 repeat=0 1607 samples/s
+workers=12 repeat=1 1622 samples/s
+workers=12 repeat=2 1615 samples/s
+workers=12 repeat=3 1572 samples/s
+workers=12 repeat=4 1595 samples/s
+workers=16 repeat=0 1853 samples/s
+workers=16 repeat=1 1790 samples/s
+workers=16 repeat=2 1828 samples/s
+workers=16 repeat=3 1824 samples/s
+workers=16 repeat=4 1816 samples/s
+
+rigload (noaug) -> C:\CODING\RigLoad\bench\results\rigload_synthetic_noaug.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 281 (272–298) | 114 | 126 | 119 | 606 |
+| 2 | 576 (570–583) | 55 | 65 | 219 | 614 |
+| 4 | 983 (958–994) | 33 | 42 | 412 | 630 |
+| 8 | 1420 (1393–1434) | 22 | 36 | 762 | 648 |
+| 12 | 1607 (1572–1622) | 20 | 35 | 1062 | 658 |
+| 16 | 1824 (1790–1853) | 17 | 46 | 1320 | 682 |

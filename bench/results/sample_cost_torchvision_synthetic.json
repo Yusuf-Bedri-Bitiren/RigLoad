@@ -1,0 +1,39 @@
+{
+  "env": {
+    "date_utc": "2026-11-29T20:02:30+00:00",
+    "git": "86ba02e-dirty",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 12,
+    "cores_logical": 16,
+    "ram_gib": 15.7,
+    "power_plugged": true,
+    "python": "3.13.5",
+    "torch_threads": 1,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "albumentationsx": "2.6.6",
+      "opencv-python-headless": "5.1.0.95",
+      "psutil": "7.2.2"
+    }
+  },
+  "config": {
+    "manifest": "data\\synthetic\\manifest.jsonl",
+    "n": 200,
+    "passes": 3,
+    "output_size": [
+      640,
+      192
+    ],
+    "threads": "1 (torch.set_num_threads(1))"
+  },
+  "results": {
+    "points_per_sample_median": 103505,
+    "camera_only": 10.021906499750912,
+    "with_lidar": 20.985663500614464,
+    "lidar_ms": 10.963757000863552
+  }
+}

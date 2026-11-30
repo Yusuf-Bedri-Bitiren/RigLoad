@@ -1,0 +1,11 @@
+workers=8 repeat=0 415 samples/s
+workers=8 repeat=1 412 samples/s
+workers=8 repeat=2 419 samples/s
+workers=8 repeat=3 418 samples/s
+workers=8 repeat=4 421 samples/s
+
+rigload (aug) -> C:\CODING\RigLoad\bench\results\rigload_nuscenes_prefetch8.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 418 (412–421) | 77 | 83 | 756 | 627 |

@@ -1,0 +1,7 @@
+workers=4: stopped, available RAM fell below 1.5 GB; not trying more workers
+
+torchvision (aug) -> C:\CODING\RigLoad\bench\results\torchvision_nuscenes_out1408x512.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 4 | skipped: low memory | | | | |

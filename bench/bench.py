@@ -48,7 +48,7 @@ from common import OUT_H, OUT_W, read_manifest  # noqa: E402
 
 def make_dataset(name: str, manifest: str, augment: bool, seed: int, lidar: bool = False,
                  out_size: tuple[int, int] = (OUT_W, OUT_H)):
-    if name == "torchvision":
+    if name in ("torchvision", "spdl"):
         from baseline_torch import TorchvisionRGBD
 
         return TorchvisionRGBD(manifest, seed=seed, augment=augment, lidar=lidar,
@@ -110,9 +110,16 @@ def make_loader(a, dataset, workers: int):
 
         # augment defaults (crop scale, flip, jitter) equal bench/common.py's
         return rigload.Loader(a.manifest, batch_size=a.batch_size, num_threads=workers,
-                              prefetch=2, seed=a.seed, shuffle=True, drop_last=True,
+                              prefetch=a.prefetch, seed=a.seed, shuffle=True, drop_last=True,
                               augment=not a.no_augment, out_size=a.out_size,
                               lidar=a.lidar)
+    if a.loader == "spdl":
+        from baseline_spdl import SpdlLoader
+
+        # DataLoader workers run torch with 1 intra-op thread each; do the same, or every
+        # sample's ops fan out over all cores and the threads fight each other.
+        torch.set_num_threads(1)
+        return SpdlLoader(dataset, workers, a.batch_size, a.seed, buffer=a.prefetch)
     return make_dataloader(dataset, workers, a.batch_size, a.seed)
 
 
@@ -294,10 +301,14 @@ def markdown_table(results: list[dict]) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Benchmark a baseline DataLoader.")
-    p.add_argument("--loader", choices=["torchvision", "albumentations", "rigload"], required=True)
+    p.add_argument("--loader", choices=["torchvision", "albumentations", "spdl", "rigload"],
+                   required=True)
     p.add_argument("--manifest", default=str(ROOT / "data" / "synthetic" / "manifest.jsonl"))
     p.add_argument("--workers", default="0,2,4,6,8", help="comma-separated num_workers sweep")
     p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--prefetch", type=int, default=2,
+                   help="batches buffered ahead (rigload channel / SPDL sink); DataLoader keeps "
+                        "its default prefetch_factor=2 per worker")
     p.add_argument("--warmup", type=int, default=10, help="batches discarded per repeat")
     p.add_argument("--batches", type=int, default=100, help="batches timed per repeat")
     p.add_argument("--repeats", type=int, default=5)
@@ -379,6 +390,7 @@ def write_report(out: Path, env: dict, a, n_samples: int, gb: float, results: li
             "manifest": a.manifest,
             "n_samples": n_samples,
             "batch_size": a.batch_size,
+            "prefetch": a.prefetch if a.loader in ("rigload", "spdl") else "prefetch_factor=2",
             "output_size": None if a.no_augment else list(a.out_size),
             "warmup_batches": f"max({a.warmup}, 2 * workers)",
             "timed_batches": a.batches,

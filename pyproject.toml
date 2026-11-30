@@ -15,7 +15,8 @@ dependencies = []
 # numpy + pillow: tools/gen_synthetic.py and its tests.
 test = ["pytest", "numpy", "pillow"]
 # Baselines + harness (bench/). albumentationsx is AGPL-3.0: bench-only, never imported by rigload.
-bench = ["torch", "torchvision", "albumentationsx[headless]", "psutil", "numpy", "pillow"]
+bench = ["torch", "torchvision", "albumentationsx[headless]", "psutil", "numpy", "pillow",
+         "spdl==0.8.1", "matplotlib"]
 
 [tool.pytest.ini_options]
 # torchvision.io decode is deprecated since 0.29 but still used by the baseline (see bench/baseline_torch.py).

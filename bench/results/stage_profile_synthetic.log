@@ -1,0 +1,10 @@
+300 samples, output 640x192, 1 thread, warm cache
+| stage | median ms | mean ms | share of mean total |
+|---|---:|---:|---:|
+| decode RGB (JPEG) | 2.78 | 2.88 | 31 % |
+| decode depth (PNG16) | 1.73 | 1.85 | 20 % |
+| crop + resize + flip + jitter | 2.80 | 2.94 | 32 % |
+| read points (.bin) | 0.76 | 0.79 | 9 % |
+| transform points | 0.31 | 0.32 | 3 % |
+| project sparse depth | 0.46 | 0.48 | 5 % |
+| total | 8.82 | 9.26 | 100 % |

@@ -1,0 +1,11 @@
+workers=4 repeat=0 155 samples/s
+workers=4 repeat=1 145 samples/s
+workers=4 repeat=2 147 samples/s
+workers=4 repeat=3 147 samples/s
+workers=4 repeat=4 147 samples/s
+
+torchvision (aug) -> C:\CODING\RigLoad\bench\results\torchvision_nuscenes_bs64.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 147 (145–155) | 15 | 1698 | 433 | 4234 |

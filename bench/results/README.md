@@ -233,11 +233,101 @@ cache (0.7 GB of files), plugged in, power throttling off. Files:
   at about the same CPU %, with 6.2× less memory at 4 (0.61 vs 3.77 GB).
 - **Best against best: 479 vs 163 samples/s (2.9×)**, but torchvision's best is capped by this
   laptop's RAM, not by its speed; with more free memory it would go further.
-- **The gap is smaller than on synthetic data** (2.7–2.8× in Step 11). Likely cause, not
-  measured separately here: the 1600×900 JPEGs are 3× the pixels of the synthetic 1242×375
-  ones, and JPEG decode is the one stage where rigload's decoder is slower (0.80× in Step 4).
-  A per-stage profile on nuScenes belongs in the Step 9 ablation (including `turbojpeg`).
+- **The gap is smaller than on synthetic data** (2.7–2.8× in Step 11). Step 9's per-stage
+  profile found why (corrected; the first guess here blamed JPEG decode): the baseline got
+  *faster*, not rigload slower. nuScenes has 34.7k points per sample against 103.5k
+  synthetic, and the baseline's NumPy LiDAR path costs 3.9 ms instead of 11.0 ms per sample.
+  See "Where a sample's time goes" under Step 9.
 - `num_workers=0` again uses ~12 cores (1193 % CPU) for 44 samples/s.
+
+## Step 9: full suite (`python bench/run_suite.py`, then `python bench/plots.py`)
+
+Same laptop, plugged in, power throttling off, warm page cache, batch 32, 5 repeats × 60
+batches unless stated. Only 4–5 GB of RAM was free when the suite started (other apps open),
+which is what stops the process-based baseline early. Each run's JSON and log
+(`suite_<name>.log`) are in this folder.
+
+### nuScenes mini, augmentation + LiDAR, 704×256: three loaders
+
+![throughput](../plots/nuscenes_throughput.png)
+![memory](../plots/nuscenes_memory.png)
+
+| workers / threads | torchvision + DataLoader | SPDL (threads) | rigload | rigload vs best other |
+|---:|---:|---:|---:|---:|
+| 0 / 1 | 44 (0 workers) | 32 | 79 | 1.8× |
+| 2 | 96 | 78 | 158 | 1.65× |
+| 4 | 163 (3.77 GB) | 138 (0.86 GB) | 292 (0.61 GB) | 1.79× |
+| 8 | stopped at 6: RAM | 144 (0.95 GB) | 413 (0.62 GB) | 2.9× vs SPDL |
+| 16 | | 117 (1.15 GB) | 479 (0.68 GB) | 4.1× vs SPDL |
+
+- **SPDL** runs the torchvision baseline's exact per-sample Python (`bench/baseline_spdl.py`) on
+  threads instead of processes. Memory drops 4.4× against DataLoader at 4, but throughput
+  peaks at 144 (8 threads) and then falls, most likely because the Python parts of each
+  sample hold the GIL (not profiled).
+  SPDL's paper reports 74 % more ImageNet throughput than DataLoader; on this workload,
+  this machine, threads alone were 0.85× DataLoader at 4. Our port may not be how SPDL's
+  authors would write it (they also offer FFmpeg-based decoders, not used here so decode stays
+  identical).
+- **rigload scales to 12–16 threads** (P + E cores) because no stage holds the GIL.
+
+### Where a sample's time goes (1 thread)
+
+rigload: `cargo run --release -p rigload-core --example stage_profile` (`stage_profile_*.log`);
+baseline: `bench/sample_cost.py` (`sample_cost_torchvision_*.json`).
+
+| stage, mean ms | rigload nuScenes | rigload synthetic |
+|---|---:|---:|
+| decode RGB (JPEG) | 5.69 (46 %) | 3.68 (32 %) |
+| decode depth (PNG16) | 1.47 (12 %) | 2.17 (19 %) |
+| crop + resize + flip + jitter | 4.42 (36 %) | 3.54 (31 %) |
+| read + transform + project points | 0.70 (6 %) | 1.99 (17 %) |
+| **total** | **12.3** | **11.4** |
+
+| per sample, ms | torchvision baseline | rigload | ratio |
+|---|---:|---:|---:|
+| nuScenes, camera only | 19.45 | 11.6 | 1.7× |
+| nuScenes, LiDAR part (34.7k points) | 3.86 | 0.70 | 5.5× |
+| synthetic, camera only | 10.02 | 9.4 | 1.07× |
+| synthetic, LiDAR part (103.5k points) | 10.96 | 1.99 | 5.5× |
+
+(rigload's camera-only figure is its total minus the point stages.) The LiDAR path is 5.5×
+faster on both datasets; how much that shows in the total depends on the points per sample.
+JPEG decode is the largest rigload stage; per image, libjpeg-turbo (torchvision.io) takes
+5.16 ms against rigload's 6.69 (`decode_nuscenes.json`), the motivation for the optional
+`turbojpeg` feature.
+
+### Knobs (rigload 8 threads; torchvision 4 workers, the most that fit)
+
+| setting | rigload | torchvision | note |
+|---|---:|---:|---|
+| prefetch 1 / 2 / 4 / 8 batches | 413 / 413 / 420 / 418 | — | within spread. The benchmark's consumer does no work, so the producer is always the bottleneck; prefetch should only matter when the training step's time varies (Step 10) |
+| batch 16 / 32 / 64 | 389 / 413 / 441 | 163 / 163 / 147 | rigload gains 13 % from 16 to 64 (per-batch costs spread over more samples, not profiled); torchvision's p99 grows to 1.7 s at 64 |
+| output 352×128 / 704×256 / 1408×512 | 525 / 413 / 232 | 242 / 163 / stopped: RAM | larger outputs cost both loaders more (resize, copies); rigload's lead is 2.2× at the smallest size, 2.5× at 704×256 (8 threads vs 4 workers, not equal parallelism) |
+
+### Synthetic, no augmentation (re-run of Steps 3 and 5)
+
+| workers / threads | torchvision | rigload | ratio |
+|---:|---:|---:|---:|
+| 0 / 1 | 160 | 281 | 1.76× |
+| 2 | 355 | 576 | 1.62× |
+| 4 | 608 (3.73 GB) | 983 (0.63 GB) | 1.62× |
+| 8 | stopped at 6: RAM | 1420 | |
+| 16 | | 1824 | |
+
+- rigload at 8 threads: 990 in Step 5, 1420 now. Step 7's decode-into-slot accounts for 1.21×
+  in its interleaved A/B; the rest is not attributed (different day, different free RAM).
+- torchvision's ~745 at 8 workers (Step 3, log only) still can't be re-measured: 6 workers
+  already ran out of RAM with these apps open.
+
+### What each optimization contributed (from each step's own A/B)
+
+| optimization | measured | where |
+|---|---|---|
+| batch copy inside the parallel workers | 560 → 990 samples/s, no aug, 8 threads | Step 5 |
+| decode straight into batch slots | 1.13× (1 thread), 1.21× (8), no aug | Step 7, `step7_decode_ab.log` |
+| `.bin` read straight into the batch buffer | 194 → 470 at 8 threads, *together with* fitting the data in RAM | Step 11 |
+| prefetch depth > 1 | none measurable | Step 9 |
+| pinned host memory | net loss (≈27 vs ≈15 ms per batch) | Step 7, `handoff.json` |
 
 ## Numbers to beat
 
@@ -249,6 +339,9 @@ cache (0.7 GB of files), plugged in, power throttling off. Files:
 | no augmentation, full metrics | 601 samples/s | 6 workers | 646 % CPU, 5.1 GB RSS |
 | *rigload (Step 5), no augmentation* | *990 samples/s* | *8 threads* | *740 % CPU, 0.64 GB RSS* |
 | *rigload (Step 6), with augmentation* | *811 / 1121 samples/s* | *8 / 16 threads* | *743 / 1380 % CPU, 0.58 / 0.61 GB RSS* |
+| nuScenes, augmentation + LiDAR, SPDL threads | 144 samples/s | 8 threads | 502 % CPU, 0.95 GB RSS |
+| no augmentation, torchvision (Step 9 re-run) | 608 samples/s | 4 workers (6 stopped: RAM) | 445 % CPU, 3.73 GB RSS |
+| *rigload (Step 9), no augmentation* | *983 / 1420 / 1824 samples/s* | *4 / 8 / 16 threads* | *0.63–0.68 GB RSS* |
 | with augmentation + LiDAR, torchvision | 65 samples/s | 2 workers (4 stopped: RAM) | 229 % CPU, 2.35 GB RSS |
 | *rigload (Step 11), augmentation + LiDAR* | *180 / 470 / 581 samples/s* | *2 / 8 / 16 threads* | *0.61–0.66 GB RSS* |
 | nuScenes mini, augmentation + LiDAR, torchvision | 163 samples/s | 4 workers (6 stopped: RAM) | 447 % CPU, 3.77 GB RSS |

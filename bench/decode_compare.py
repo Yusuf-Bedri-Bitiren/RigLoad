@@ -68,6 +68,8 @@ def main() -> None:
     rows = read_manifest(a.manifest)[: a.n]
     results = {}
     for kind, decoders in DECODERS.items():
+        if FILE_KEY[kind] not in rows[0]:  # nuScenes rows have no separate sparse depth
+            continue
         paths = [row[FILE_KEY[kind]] for row in rows]
         for path in paths:  # warm the page cache
             Path(path).read_bytes()

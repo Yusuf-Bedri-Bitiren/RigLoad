@@ -1,0 +1,25 @@
+workers=0 repeat=0 159 samples/s
+workers=0 repeat=1 160 samples/s
+workers=0 repeat=2 157 samples/s
+workers=0 repeat=3 163 samples/s
+workers=0 repeat=4 162 samples/s
+workers=2 repeat=0 357 samples/s
+workers=2 repeat=1 358 samples/s
+workers=2 repeat=2 346 samples/s
+workers=2 repeat=3 348 samples/s
+workers=2 repeat=4 355 samples/s
+workers=4 repeat=0 592 samples/s
+workers=4 repeat=1 608 samples/s
+workers=4 repeat=2 621 samples/s
+workers=4 repeat=3 608 samples/s
+workers=4 repeat=4 614 samples/s
+workers=6: stopped, available RAM fell below 1.5 GB; not trying more workers
+
+torchvision (noaug) -> C:\CODING\RigLoad\bench\results\torchvision_synthetic_noaug.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 160 (157–163) | 197 | 238 | 1174 | 786 |
+| 2 | 355 (346–358) | 88 | 192 | 228 | 2280 |
+| 4 | 608 (592–621) | 18 | 187 | 445 | 3728 |
+| 6 | skipped: low memory | | | | |

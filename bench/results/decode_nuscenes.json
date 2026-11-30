@@ -1,0 +1,76 @@
+{
+  "env": {
+    "date_utc": "2026-11-29T18:38:44+00:00",
+    "git": "86ba02e-dirty",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 12,
+    "cores_logical": 16,
+    "ram_gib": 15.7,
+    "power_plugged": true,
+    "python": "3.13.5",
+    "torch_threads": 1,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "albumentationsx": "2.6.6",
+      "opencv-python-headless": "5.1.0.95",
+      "psutil": "7.2.2"
+    }
+  },
+  "config": {
+    "manifest": "data\\nuscenes\\manifest.jsonl",
+    "files_per_kind": 300,
+    "passes": 5,
+    "threads": "single (cv2.setNumThreads(0), torch.set_num_threads(1))",
+    "rigload_build": "maturin develop --release"
+  },
+  "results": {
+    "rgb_jpeg": {
+      "rigload": {
+        "ms_per_image_median": 6.6885679999055965,
+        "ms_per_image_min": 6.379549667083968,
+        "ms_per_image_max": 6.905767334004243
+      },
+      "pillow": {
+        "ms_per_image_median": 9.127246666854868,
+        "ms_per_image_min": 8.708003667028,
+        "ms_per_image_max": 9.602664333457748
+      },
+      "torchvision": {
+        "ms_per_image_median": 5.155734999570996,
+        "ms_per_image_min": 4.950738666423907,
+        "ms_per_image_max": 5.206689999904484
+      },
+      "opencv": {
+        "ms_per_image_median": 6.728620333597064,
+        "ms_per_image_min": 6.6128023333537085,
+        "ms_per_image_max": 6.817319000450273
+      }
+    },
+    "depth_png16_dense": {
+      "rigload": {
+        "ms_per_image_median": 1.4711603336036205,
+        "ms_per_image_min": 1.4610709995031357,
+        "ms_per_image_max": 1.4922796663207312
+      },
+      "pillow": {
+        "ms_per_image_median": 3.549824666697532,
+        "ms_per_image_min": 3.262450333374242,
+        "ms_per_image_max": 4.132937000443538
+      },
+      "torchvision": {
+        "ms_per_image_median": 5.044280333289255,
+        "ms_per_image_min": 4.792787333329518,
+        "ms_per_image_max": 5.17083066670845
+      },
+      "opencv": {
+        "ms_per_image_median": 7.197986332854877,
+        "ms_per_image_min": 6.272759666511168,
+        "ms_per_image_max": 7.375507333005468
+      }
+    }
+  }
+}

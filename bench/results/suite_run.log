@@ -1,0 +1,35 @@
+﻿skip rigload_nuscenes_aug_lidar (exists)
+skip torchvision_nuscenes_aug_lidar (exists)
+run  spdl_nuscenes_aug_lidar
+run  rigload_nuscenes_prefetch1
+run  rigload_nuscenes_prefetch4
+run  rigload_nuscenes_prefetch8
+run  rigload_nuscenes_bs16
+run  torchvision_nuscenes_bs16
+run  rigload_nuscenes_bs64
+run  torchvision_nuscenes_bs64
+run  rigload_nuscenes_out352x128
+run  torchvision_nuscenes_out352x128
+run  rigload_nuscenes_out1408x512
+run  torchvision_nuscenes_out1408x512
+skip rigload_nuscenes_aug_lidar (exists)
+skip torchvision_nuscenes_aug_lidar (exists)
+skip spdl_nuscenes_aug_lidar (exists)
+skip rigload_nuscenes_prefetch1 (exists)
+skip rigload_nuscenes_prefetch4 (exists)
+skip rigload_nuscenes_prefetch8 (exists)
+skip rigload_nuscenes_bs16 (exists)
+skip torchvision_nuscenes_bs16 (exists)
+skip rigload_nuscenes_bs64 (exists)
+skip torchvision_nuscenes_bs64 (exists)
+skip rigload_nuscenes_out352x128 (exists)
+skip torchvision_nuscenes_out352x128 (exists)
+skip rigload_nuscenes_out1408x512 (exists)
+skip torchvision_nuscenes_out1408x512 (exists)
+run  rigload_synthetic_noaug
+run  torchvision_synthetic_noaug
+skip decode_nuscenes (exists)
+skip sample_cost_torchvision_nuscenes (exists)
+skip sample_cost_torchvision_synthetic (exists)
+skip stage_profile_nuscenes (exists)
+skip stage_profile_synthetic (exists)
