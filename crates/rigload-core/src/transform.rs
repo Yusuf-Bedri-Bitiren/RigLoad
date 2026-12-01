@@ -10,7 +10,9 @@
 //!   u' = W - 1 - u. With fx kept positive, the flipped image is the projection of the mirrored
 //!   scene (X -> -X in the camera frame); 3D data must be mirrored to match.
 
-use fast_image_resize::images::{CroppedImage, Image};
+use std::cell::RefCell;
+
+use fast_image_resize::images::{CroppedImage, Image, ImageRef};
 use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer};
 
 use crate::decode::Sample;
@@ -178,10 +180,15 @@ fn resize_err(e: impl std::fmt::Display) -> Error {
     Error::Config(format!("resize failed: {e}"))
 }
 
+thread_local! {
+    // One per worker thread: its scratch buffer is reused instead of allocated per sample.
+    static RESIZER: RefCell<Resizer> = RefCell::new(Resizer::new());
+}
+
 /// Augment one sample into caller-provided buffers (`out_w * out_h * 3` and `out_w * out_h`,
 /// e.g. its slot in a batch buffer). Returns the updated K.
 pub fn augment_into(
-    s: Sample,
+    s: &Sample,
     p: &AugmentParams,
     out_w: u32,
     out_h: u32,
@@ -203,7 +210,7 @@ pub fn augment_into(
 
     // RGB: crop + antialiased bilinear resize in one pass, written straight into rgb_out.
     {
-        let src = Image::from_vec_u8(sw, sh, s.rgb.data, PixelType::U8x3).map_err(resize_err)?;
+        let src = ImageRef::new(sw, sh, &s.rgb.data, PixelType::U8x3).map_err(resize_err)?;
         let mut dst =
             Image::from_slice_u8(out_w, out_h, rgb_out, PixelType::U8x3).map_err(resize_err)?;
         // A cropped *view*, not a crop box: the filter then treats the crop border as the
@@ -211,10 +218,8 @@ pub fn augment_into(
         // outside the crop.
         let src = CroppedImage::new(&src, p.x0, p.y0, p.w, p.h).map_err(resize_err)?;
         let opts = ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Bilinear));
-        // shortcut: a new Resizer per sample (small scratch allocation); keep one per thread
-        // if profiles show it.
-        Resizer::new()
-            .resize(&src, &mut dst, &opts)
+        RESIZER
+            .with_borrow_mut(|r| r.resize(&src, &mut dst, &opts))
             .map_err(resize_err)?;
     }
     if p.flip {
@@ -365,7 +370,7 @@ mod tests {
                 k,
             };
             let (mut rgb, mut depth) = (vec![0; (ow * oh * 3) as usize], vec![0; (ow * oh) as usize]);
-            let k2 = augment_into(s, &p, ow, oh, &mut rgb, &mut depth).unwrap();
+            let k2 = augment_into(&s, &p, ow, oh, &mut rgb, &mut depth).unwrap();
             for y in 0..oh {
                 for x in 0..ow {
                     let id = depth[(y * ow + x) as usize] as u32 - 1;
@@ -428,7 +433,7 @@ mod tests {
             scale: 1.0,
         };
         let (mut out, mut depth) = (vec![0; rgb.len()], vec![0; (w * h) as usize]);
-        augment_into(s, &p, w, h, &mut out, &mut depth).unwrap();
+        augment_into(&s, &p, w, h, &mut out, &mut depth).unwrap();
         // same size, no jitter: just the flip
         for y in 0..h as usize {
             for x in 0..w as usize {
@@ -466,7 +471,7 @@ mod tests {
             yaw: 0.0,
             scale: 1.0,
         };
-        assert!(augment_into(s, &p, 2, 2, &mut [0; 12], &mut [0; 4]).is_err());
+        assert!(augment_into(&s, &p, 2, 2, &mut [0; 12], &mut [0; 4]).is_err());
         let bad = AugmentConfig {
             crop_scale: (0.0, 1.0),
             ..AugmentConfig::default()

@@ -113,6 +113,18 @@ def make_loader(a, dataset, workers: int):
                               prefetch=a.prefetch, seed=a.seed, shuffle=True, drop_last=True,
                               augment=not a.no_augment, out_size=a.out_size,
                               lidar=a.lidar)
+    if a.loader == "dali":
+        from baseline_dali import DaliLoader
+
+        return DaliLoader(a.manifest, workers, a.batch_size, a.seed, a.out_size, a.prefetch)
+    if a.loader == "dataio":
+        import os
+
+        # process-wide pool, read when dataio is imported: one thread count per process
+        os.environ["DATAIO_CPU_WORKERS"] = str(workers)
+        from baseline_dataio import DataioLoader
+
+        return DataioLoader(a.manifest, a.batch_size, a.seed, a.out_size, a.prefetch)
     if a.loader == "spdl":
         from baseline_spdl import SpdlLoader
 
@@ -151,11 +163,12 @@ class MemoryPressure(RuntimeError):
 class _PeakRss(threading.Thread):
     def __init__(self, interval: float = 0.05):
         super().__init__(daemon=True)
-        self.interval, self.peak, self._stop = interval, 0, threading.Event()
+        # not `_stop`: that name is Thread's own method, which join() calls on Python <= 3.12
+        self.interval, self.peak, self._halt = interval, 0, threading.Event()
         self.low_memory = False
 
     def run(self) -> None:
-        while not self._stop.is_set():
+        while not self._halt.is_set():
             total = 0
             for p in _tree():
                 try:
@@ -165,14 +178,14 @@ class _PeakRss(threading.Thread):
             self.peak = max(self.peak, total)
             if psutil.virtual_memory().available < MIN_AVAILABLE_GB * 2**30:
                 self.low_memory = True
-            self._stop.wait(self.interval)
+            self._halt.wait(self.interval)
 
     def check(self) -> None:
         if self.low_memory:
             raise MemoryPressure(f"available RAM fell below {MIN_AVAILABLE_GB} GB")
 
     def stop(self) -> int:
-        self._stop.set()
+        self._halt.set()
         self.join()
         return self.peak
 
@@ -301,7 +314,8 @@ def markdown_table(results: list[dict]) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Benchmark a baseline DataLoader.")
-    p.add_argument("--loader", choices=["torchvision", "albumentations", "spdl", "rigload"],
+    p.add_argument("--loader", choices=["torchvision", "albumentations", "spdl", "dali", "dataio",
+                                         "rigload"],
                    required=True)
     p.add_argument("--manifest", default=str(ROOT / "data" / "synthetic" / "manifest.jsonl"))
     p.add_argument("--workers", default="0,2,4,6,8", help="comma-separated num_workers sweep")
@@ -333,6 +347,10 @@ def main() -> None:
         p.error("--out-size is implemented for the torchvision baseline and rigload only")
     out = Path(a.out or ROOT / "bench" / "results" / f"{a.loader}_{mode}.json")
     workers = [int(w) for w in a.workers.split(",")]
+    if a.loader in ("dali", "dataio") and (a.lidar or a.no_augment):
+        p.error(f"{a.loader}: camera path with augmentation only (no LiDAR, no --no-augment)")
+    if a.loader == "dataio" and len(workers) > 1:
+        p.error("dataio: one thread count per run (its pool size is fixed at import)")
     if a.samples:
         src = Path(a.manifest)
         sub = src.with_name(f"{src.stem}_first{a.samples}.jsonl")  # next to it: relative paths
@@ -341,7 +359,7 @@ def main() -> None:
         a.manifest = str(sub)
     gb = 0.0 if a.no_warm_cache else warm_page_cache(a.manifest, a.lidar)
 
-    dataset = None if a.loader == "rigload" else make_dataset(
+    dataset = None if a.loader in ("rigload", "dali", "dataio") else make_dataset(
         a.loader, a.manifest, augment=not a.no_augment, seed=a.seed, lidar=a.lidar,
         out_size=a.out_size)
     n_samples = len(read_manifest(a.manifest))
@@ -390,7 +408,7 @@ def write_report(out: Path, env: dict, a, n_samples: int, gb: float, results: li
             "manifest": a.manifest,
             "n_samples": n_samples,
             "batch_size": a.batch_size,
-            "prefetch": a.prefetch if a.loader in ("rigload", "spdl") else "prefetch_factor=2",
+            "prefetch": "prefetch_factor=2" if a.loader == "torchvision" else a.prefetch,
             "output_size": None if a.no_augment else list(a.out_size),
             "warmup_batches": f"max({a.warmup}, 2 * workers)",
             "timed_batches": a.batches,

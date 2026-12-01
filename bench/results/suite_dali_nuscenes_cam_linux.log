@@ -1,0 +1,257 @@
+[/opt/dali/dali/util/nvml.h:264] nvmlDeviceGetCpuAffinityWithinScope/nvmlDeviceGetCpuAffinity is not supported on this platform, skipping CPU affinity setting.
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=1 repeat=0 147 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=1 repeat=1 140 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=1 repeat=2 130 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=1 repeat=3 141 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=1 repeat=4 129 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=2 repeat=0 325 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=2 repeat=1 353 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=2 repeat=2 329 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=2 repeat=3 330 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=2 repeat=4 353 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=4 repeat=0 452 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=4 repeat=1 521 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=4 repeat=2 518 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=4 repeat=3 521 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=4 repeat=4 519 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=8 repeat=0 626 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=8 repeat=1 565 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=8 repeat=2 630 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=8 repeat=3 629 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=8 repeat=4 618 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=12 repeat=0 658 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=12 repeat=1 602 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=12 repeat=2 592 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=12 repeat=3 651 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=12 repeat=4 647 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=16 repeat=0 627 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=16 repeat=1 658 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=16 repeat=2 571 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=16 repeat=3 586 samples/s
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+workers=16 repeat=4 635 samples/s
+
+dali (aug) -> /home/yusuf-bedri/rigload/bench/results/dali_nuscenes_cam_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 140 (129–147) | 230 | 265 | 106 | 890 |
+| 2 | 330 (325–353) | 92 | 131 | 304 | 911 |
+| 4 | 519 (452–521) | 61 | 84 | 564 | 943 |
+| 8 | 626 (565–630) | 51 | 70 | 974 | 1189 |
+| 12 | 647 (592–658) | 50 | 73 | 1156 | 1234 |
+| 16 | 627 (571–658) | 52 | 93 | 1217 | 1645 |

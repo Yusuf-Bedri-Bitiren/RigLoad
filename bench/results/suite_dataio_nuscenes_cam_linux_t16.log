@@ -1,0 +1,11 @@
+workers=16 repeat=0 591 samples/s
+workers=16 repeat=1 505 samples/s
+workers=16 repeat=2 497 samples/s
+workers=16 repeat=3 559 samples/s
+workers=16 repeat=4 581 samples/s
+
+dataio (aug) -> /home/yusuf-bedri/rigload/bench/results/dataio_nuscenes_cam_linux_t16.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 559 (497–591) | 54 | 100 | 1538 | 967 |

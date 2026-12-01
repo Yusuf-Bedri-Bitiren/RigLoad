@@ -1,0 +1,11 @@
+workers=8 repeat=0 417 samples/s
+workers=8 repeat=1 419 samples/s
+workers=8 repeat=2 426 samples/s
+workers=8 repeat=3 428 samples/s
+workers=8 repeat=4 429 samples/s
+
+dataio (aug) -> /home/yusuf-bedri/rigload/bench/results/dataio_nuscenes_cam_linux_t8.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 426 (417–429) | 75 | 95 | 787 | 846 |

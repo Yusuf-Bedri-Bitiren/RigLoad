@@ -1,0 +1,41 @@
+workers=1 repeat=0 110 samples/s
+workers=1 repeat=1 108 samples/s
+workers=1 repeat=2 110 samples/s
+workers=1 repeat=3 110 samples/s
+workers=1 repeat=4 110 samples/s
+workers=2 repeat=0 209 samples/s
+workers=2 repeat=1 211 samples/s
+workers=2 repeat=2 209 samples/s
+workers=2 repeat=3 205 samples/s
+workers=2 repeat=4 204 samples/s
+workers=4 repeat=0 330 samples/s
+workers=4 repeat=1 338 samples/s
+workers=4 repeat=2 335 samples/s
+workers=4 repeat=3 339 samples/s
+workers=4 repeat=4 317 samples/s
+workers=8 repeat=0 445 samples/s
+workers=8 repeat=1 424 samples/s
+workers=8 repeat=2 414 samples/s
+workers=8 repeat=3 423 samples/s
+workers=8 repeat=4 431 samples/s
+workers=12 repeat=0 456 samples/s
+workers=12 repeat=1 410 samples/s
+workers=12 repeat=2 432 samples/s
+workers=12 repeat=3 428 samples/s
+workers=12 repeat=4 454 samples/s
+workers=16 repeat=0 449 samples/s
+workers=16 repeat=1 463 samples/s
+workers=16 repeat=2 423 samples/s
+workers=16 repeat=3 486 samples/s
+workers=16 repeat=4 467 samples/s
+
+rigload (aug) -> /home/yusuf-bedri/rigload/bench/results/rigload_nuscenes_aug_lidar_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 110 (108–110) | 292 | 307 | 98 | 372 |
+| 2 | 209 (204–211) | 153 | 166 | 189 | 446 |
+| 4 | 335 (317–339) | 94 | 113 | 358 | 573 |
+| 8 | 424 (414–445) | 73 | 97 | 653 | 780 |
+| 12 | 432 (410–456) | 73 | 93 | 928 | 819 |
+| 16 | 463 (423–486) | 67 | 102 | 1191 | 953 |

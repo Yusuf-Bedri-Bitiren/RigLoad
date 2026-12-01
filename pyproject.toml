@@ -17,6 +17,8 @@ test = ["pytest", "numpy", "pillow"]
 # Baselines + harness (bench/). albumentationsx is AGPL-3.0: bench-only, never imported by rigload.
 bench = ["torch", "torchvision", "albumentationsx[headless]", "psutil", "numpy", "pillow",
          "spdl==0.8.1", "matplotlib"]
+# Linux-only baselines (bench/baseline_dali.py, bench/baseline_dataio.py; run under WSL2 here)
+bench-linux = ["nvidia-dali-cuda130==2.4.0", "dataio-rs==0.5.9"]
 
 [tool.pytest.ini_options]
 # torchvision.io decode is deprecated since 0.29 but still used by the baseline (see bench/baseline_torch.py).

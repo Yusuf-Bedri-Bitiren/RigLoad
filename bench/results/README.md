@@ -254,11 +254,14 @@ which is what stops the process-based baseline early. Each run's JSON and log
 
 | workers / threads | torchvision + DataLoader | SPDL (threads) | rigload | rigload vs best other |
 |---:|---:|---:|---:|---:|
-| 0 / 1 | 44 (0 workers) | 32 | 79 | 1.8× |
-| 2 | 96 | 78 | 158 | 1.65× |
-| 4 | 163 (3.77 GB) | 138 (0.86 GB) | 292 (0.61 GB) | 1.79× |
-| 8 | stopped at 6: RAM | 144 (0.95 GB) | 413 (0.62 GB) | 2.9× vs SPDL |
-| 16 | | 117 (1.15 GB) | 479 (0.68 GB) | 4.1× vs SPDL |
+| 0 / 1 | 44 (0 workers) | 32 | 113 | 2.6× |
+| 2 | 96 | 78 | 210 | 2.19× |
+| 4 | 163 (3.77 GB) | 138 (0.86 GB) | 360 (0.62 GB) | 2.21× |
+| 8 | stopped at 6: RAM | 144 (0.95 GB) | 486 (0.66 GB) | 3.4× vs SPDL |
+| 16 | | 117 (1.15 GB) | 581 (0.74 GB) | 5.0× vs SPDL |
+
+rigload numbers are after per-thread buffer reuse (see "Linux scaling" below); the first suite
+run, before it, gave 79 / 158 / 292 / 413 / 479 (in git history, commit `d92a313`).
 
 - **SPDL** runs the torchvision baseline's exact per-sample Python (`bench/baseline_spdl.py`) on
   threads instead of processes. Memory drops 4.4× against DataLoader at 4, but throughput
@@ -270,7 +273,7 @@ which is what stops the process-based baseline early. Each run's JSON and log
   identical).
 - **rigload scales to 12–16 threads** (P + E cores) because no stage holds the GIL.
 
-### Where a sample's time goes (1 thread)
+### Where a sample's time goes (1 thread, before buffer reuse)
 
 rigload: `cargo run --release -p rigload-core --example stage_profile` (`stage_profile_*.log`);
 baseline: `bench/sample_cost.py` (`sample_cost_torchvision_*.json`).
@@ -300,9 +303,12 @@ JPEG decode is the largest rigload stage; per image, libjpeg-turbo (torchvision.
 
 | setting | rigload | torchvision | note |
 |---|---:|---:|---|
-| prefetch 1 / 2 / 4 / 8 batches | 413 / 413 / 420 / 418 | — | within spread. The benchmark's consumer does no work, so the producer is always the bottleneck; prefetch should only matter when the training step's time varies (Step 10) |
-| batch 16 / 32 / 64 | 389 / 413 / 441 | 163 / 163 / 147 | rigload gains 13 % from 16 to 64 (per-batch costs spread over more samples, not profiled); torchvision's p99 grows to 1.7 s at 64 |
-| output 352×128 / 704×256 / 1408×512 | 525 / 413 / 232 | 242 / 163 / stopped: RAM | larger outputs cost both loaders more (resize, copies); rigload's lead is 2.2× at the smallest size, 2.5× at 704×256 (8 threads vs 4 workers, not equal parallelism) |
+| prefetch 1 / 2 / 4 / 8 batches | 468 / 486 / 470 / 462 | — | within spread (prefetch 2 is the headline run, a different run). The benchmark's consumer does no work, so the producer is always the bottleneck; prefetch should only matter when the training step's time varies (Step 10) |
+| batch 16 / 32 / 64 | 443 / 486 / 479 | 163 / 163 / 147 | rigload gains 10 % from 16 to 32, nothing more at 64; torchvision's p99 grows to 1.7 s at 64 |
+| output 352×128 / 704×256 / 1408×512 | 581 / 486 / 248 | 242 / 163 / stopped: RAM | larger outputs cost both loaders more (resize, copies); rigload's lead is 2.4× at the smallest size, 3.0× at 704×256 (8 threads vs 4 workers, not equal parallelism) |
+
+(rigload knob runs after buffer reuse; before: prefetch 413–420, batch 389 / 413 / 441, output
+525 / 413 / 232.)
 
 ### Synthetic, no augmentation (re-run of Steps 3 and 5)
 
@@ -319,6 +325,83 @@ JPEG decode is the largest rigload stage; per image, libjpeg-turbo (torchvision.
 - torchvision's ~745 at 8 workers (Step 3, log only) still can't be re-measured: 6 workers
   already ran out of RAM with these apps open.
 
+### Linux (WSL2): DALI and dataio-rs
+
+Same laptop, Ubuntu 24.04 under WSL2 (12 GB RAM limit, all 16 threads), Python 3.12, same
+library versions as Windows except CPU-only torch; data copied into the Linux filesystem; 5
+repeats × 60 batches; plugged in. Every loader was re-run here, so these numbers are compared
+only with each other. Files: `*_linux*.json`, logs `suite_*_linux*.log`.
+Reproduce: clone into WSL2, copy `data/` in, `maturin develop --release`,
+`pip install "nvidia-dali-cuda130==2.4.0" "dataio-rs==0.5.9"`, then `python bench/run_suite.py`
+(on Linux it runs this set).
+
+**What each loader does per sample** (nuScenes, 704×256, augmentation, no LiDAR):
+
+| loader | RGB | 16-bit depth | K update | where |
+|---|---|---|---|---|
+| rigload | ✓ | ✓ (nearest) | ✓ | CPU, Rust threads |
+| torchvision + DataLoader, SPDL | ✓ | ✓ (nearest) | ✓ | CPU, Python processes / threads |
+| DALI 2.4.0 | ✓ (decode + crop on the GPU) | ✓ (decoded on the CPU, resized on the GPU) | ✓ (in its Python source) | RTX 3050 + CPU threads |
+| dataio-rs 0.5.9 | ✓ | ✗ (no 16-bit image mode) | ✓ (in its record factory) | CPU, Rust threads |
+
+Each adapter (`bench/baseline_dali.py`, `bench/baseline_dataio.py`) takes the crop window and
+flip from the same `draw_params` as the other baselines; checked against torchvision for the
+same draws (image correlation ≥ 0.993, DALI's depth identical where both are valid).
+
+![throughput, camera path, WSL2](../plots/nuscenes_cam_linux_throughput.png)
+![memory, camera path, WSL2](../plots/nuscenes_cam_linux_memory.png)
+
+| threads / workers | torchvision | SPDL | DALI (GPU) | dataio-rs (RGB only) | rigload |
+|---:|---:|---:|---:|---:|---:|
+| 0 / 1 | 90 (0 workers) | 77 | 140 | 108 | 119 |
+| 2 | 159 | 129 | 330 | 192 | 219 |
+| 4 | 207 (1.80 GB) | 151 (0.66 GB) | 519 (0.94 GB) | 324 (0.77 GB) | 371 (0.45 GB) |
+| 8 | 202 (3.19 GB) | 142 | 626 (1.19 GB) | 426 (0.85 GB) | 488 (0.59 GB) |
+| 12 | | | 647 | 511 | 526 |
+| 16 | | 132 (1.05 GB) | 627 (1.65 GB) | 559 (0.97 GB) | 566 (0.83 GB) |
+
+rigload after per-thread buffer reuse; its first run (`rigload_nuscenes_cam_linux_before_reuse.json`)
+gave 112 / 209 / 326 / 393 / 401 / 413 and plateaued past 8 threads.
+
+- **DALI is fastest on the camera path:** 1.40× rigload at 4 threads, 1.28× at 8, 1.11× at 16
+  (519 / 626 / 627 vs 371 / 488 / 566), by decoding and resizing on the GPU. That GPU is the
+  one a training job would use; Step 10 measures what that costs end to end.
+- **rigload leads dataio-rs 1.10–1.15× up to 8 threads and ties it at 12–16** (566 vs 559),
+  while also decoding and resizing depth, which dataio-rs can't.
+- **rigload uses the least memory at every thread count** (0.45 GB at 4, 0.83 GB at 16, against
+  0.66–1.80 and 0.97–1.65 GB).
+- **The Python baselines stay behind:** rigload is 1.79× torchvision and 2.5× SPDL at 4.
+
+**Linux scaling: what the plateau was.** The first Linux run plateaued at ~400 samples/s past
+8 threads. Changing only the allocator (8 / 16 threads, 3 repeats): glibc default 388 / 428
+(2.8 M page faults), `MALLOC_ARENA_MAX=2` 422 / 421, big blocks kept off `mmap` 400 / 450
+(0.2 M faults), jemalloc 376 / 487. So the allocation pattern mattered: every sample allocated
+~7 MB of full-resolution decode buffers plus resize scratch and freed them again, getting fresh
+zeroed pages each time. Fix: each worker thread keeps its decode buffers and its `Resizer`
+(`thread_local!` in `pipeline.rs` / `transform.rs`). Interleaved A/B, old vs new build, 7
+rounds, camera path (`step9_alloc_ab_linux.log`, `step9_alloc_ab_windows.log`; `bench/ab.py`):
+
+| threads | Linux (WSL2) | Windows |
+|---:|---:|---:|
+| 1 | 1.045× | 1.18× |
+| 8 | 1.22× | 1.18× |
+| 16 | **1.44×** | 1.27× |
+
+Cost: each thread keeps ~7 MB (16 threads: ~115 MB), visible in the RSS columns above.
+
+**Camera + LiDAR (WSL2)**: DALI and dataio-rs have no point-cloud ops, so only these two:
+
+| threads / workers | torchvision + NumPy | rigload | ratio |
+|---:|---:|---:|---:|
+| 0 / 1 | 64 | 110 | 1.72× |
+| 2 | 112 | 209 | 1.87× |
+| 4 | 152 (2.23 GB) | 335 (0.57 GB) | 2.20× |
+| 8 | 133 (3.94 GB) | 424 (0.78 GB) | 3.2× |
+| 12 / 16 | | 432 / 463 | |
+
+torchvision peaks at 4 workers here and slows at 6–8 (133). Best against best: 463 vs 152
+(3.0×). Spreads are wider than on Windows; treat the Linux medians as ±10 %.
+
 ### What each optimization contributed (from each step's own A/B)
 
 | optimization | measured | where |
@@ -326,6 +409,7 @@ JPEG decode is the largest rigload stage; per image, libjpeg-turbo (torchvision.
 | batch copy inside the parallel workers | 560 → 990 samples/s, no aug, 8 threads | Step 5 |
 | decode straight into batch slots | 1.13× (1 thread), 1.21× (8), no aug | Step 7, `step7_decode_ab.log` |
 | `.bin` read straight into the batch buffer | 194 → 470 at 8 threads, *together with* fitting the data in RAM | Step 11 |
+| per-thread decode buffers + `Resizer` | 1.18× / 1.27× (Windows, 8 / 16 threads), 1.22× / 1.44× (Linux) | Step 9, `step9_alloc_ab_*.log` |
 | prefetch depth > 1 | none measurable | Step 9 |
 | pinned host memory | net loss (≈27 vs ≈15 ms per batch) | Step 7, `handoff.json` |
 
@@ -346,6 +430,10 @@ JPEG decode is the largest rigload stage; per image, libjpeg-turbo (torchvision.
 | *rigload (Step 11), augmentation + LiDAR* | *180 / 470 / 581 samples/s* | *2 / 8 / 16 threads* | *0.61–0.66 GB RSS* |
 | nuScenes mini, augmentation + LiDAR, torchvision | 163 samples/s | 4 workers (6 stopped: RAM) | 447 % CPU, 3.77 GB RSS |
 | *rigload (Step 8), nuScenes mini, augmentation + LiDAR* | *292 / 413 / 479 samples/s* | *4 / 8 / 16 threads* | *0.61–0.68 GB RSS* |
+| *rigload (Step 9, buffer reuse), same setting* | *360 / 486 / 581 samples/s* | *4 / 8 / 16 threads* | *0.62–0.74 GB RSS* |
+| nuScenes camera path, Linux: DALI (GPU) | 519 / 626 / 627 samples/s | 4 / 8 / 16 threads | 0.94–1.65 GB RSS + the GPU |
+| nuScenes camera path, Linux: dataio-rs (RGB only) | 324 / 426 / 559 samples/s | 4 / 8 / 16 threads | 0.77–0.97 GB RSS |
+| *rigload, same, Linux (RGB + depth)* | *371 / 488 / 566 samples/s* | *4 / 8 / 16 threads* | *0.45–0.83 GB RSS* |
 
 ## Reading notes
 

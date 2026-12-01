@@ -6,6 +6,9 @@ Needs: the synthetic bench set (tools/gen_synthetic.py) and nuScenes mini with i
 (docs/DATA.md); `maturin develop --release`; laptop plugged in and otherwise idle.
 Takes several hours. Then: python bench/plots.py
 
+On Linux (WSL2) it runs the Linux set instead: every loader on the camera path, including DALI
+and dataio-rs (Linux-only wheels), plus rigload and torchvision with LiDAR.
+
 Usage: python bench/run_suite.py [--list] [--only PREFIX ...] [--force]
 """
 
@@ -63,6 +66,26 @@ RUNS: dict[str, list[str]] = {
     "stage_profile_synthetic": ["cargo", "run", "--release", "-q", "-p", "rigload-core",
                                 "--example", "stage_profile", "--", SYN, "300", "640,192"],
 }
+NUS_CAM = ["--manifest", NUS, "--out-size", "704,256", *COMMON]  # camera path, no LiDAR
+# WSL2 (Ubuntu 24.04) on the same laptop: DALI and dataio-rs ship Linux wheels only, so every
+# loader is re-run there and compared only with Linux numbers.
+LINUX_RUNS: dict[str, list[str]] = {
+    "rigload_nuscenes_cam_linux": bench("--loader", "rigload", "--workers", "1,2,4,8,12,16",
+                                        *NUS_CAM),
+    "torchvision_nuscenes_cam_linux": bench("--loader", "torchvision", "--workers", "0,2,4,6,8",
+                                            *NUS_CAM),
+    "spdl_nuscenes_cam_linux": bench("--loader", "spdl", "--workers", "1,2,4,8,16", *NUS_CAM),
+    "dali_nuscenes_cam_linux": bench("--loader", "dali", "--workers", "1,2,4,8,12,16", *NUS_CAM),
+    # dataio's pool size is fixed at import: one process per thread count
+    **{f"dataio_nuscenes_cam_linux_t{t}": bench("--loader", "dataio", "--workers", str(t),
+                                                 *NUS_CAM) for t in (1, 2, 4, 8, 12, 16)},
+    "rigload_nuscenes_aug_lidar_linux": bench("--loader", "rigload", "--workers",
+                                              "1,2,4,8,12,16", *NUS_AUG),
+    "torchvision_nuscenes_aug_lidar_linux": bench("--loader", "torchvision", "--workers",
+                                                  "0,2,4,6,8", *NUS_AUG),
+}
+if sys.platform == "linux":
+    RUNS = LINUX_RUNS
 LOG_ONLY = {"stage_profile_nuscenes", "stage_profile_synthetic"}  # print a table, no JSON
 
 

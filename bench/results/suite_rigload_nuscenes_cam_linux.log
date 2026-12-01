@@ -1,0 +1,41 @@
+workers=1 repeat=0 119 samples/s
+workers=1 repeat=1 115 samples/s
+workers=1 repeat=2 119 samples/s
+workers=1 repeat=3 113 samples/s
+workers=1 repeat=4 120 samples/s
+workers=2 repeat=0 213 samples/s
+workers=2 repeat=1 220 samples/s
+workers=2 repeat=2 219 samples/s
+workers=2 repeat=3 216 samples/s
+workers=2 repeat=4 222 samples/s
+workers=4 repeat=0 373 samples/s
+workers=4 repeat=1 371 samples/s
+workers=4 repeat=2 355 samples/s
+workers=4 repeat=3 367 samples/s
+workers=4 repeat=4 374 samples/s
+workers=8 repeat=0 456 samples/s
+workers=8 repeat=1 500 samples/s
+workers=8 repeat=2 488 samples/s
+workers=8 repeat=3 481 samples/s
+workers=8 repeat=4 495 samples/s
+workers=12 repeat=0 535 samples/s
+workers=12 repeat=1 526 samples/s
+workers=12 repeat=2 521 samples/s
+workers=12 repeat=3 526 samples/s
+workers=12 repeat=4 516 samples/s
+workers=16 repeat=0 566 samples/s
+workers=16 repeat=1 579 samples/s
+workers=16 repeat=2 582 samples/s
+workers=16 repeat=3 545 samples/s
+workers=16 repeat=4 562 samples/s
+
+rigload (aug) -> /home/yusuf-bedri/rigload/bench/results/rigload_nuscenes_cam_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 119 (113–120) | 270 | 299 | 100 | 294 |
+| 2 | 219 (213–222) | 146 | 158 | 191 | 401 |
+| 4 | 371 (355–374) | 86 | 96 | 370 | 447 |
+| 8 | 488 (456–500) | 65 | 77 | 685 | 587 |
+| 12 | 526 (516–535) | 60 | 83 | 961 | 676 |
+| 16 | 566 (545–582) | 55 | 72 | 1286 | 830 |

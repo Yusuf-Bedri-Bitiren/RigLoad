@@ -66,7 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         stage(1, &mut t);
         let p = AugmentParams::draw(&cfg, 0, 0, i as u64, rgb.width, rgb.height);
         let s = Sample { rgb, depth, k: m.k };
-        let k = augment_into(s, &p, w, h, &mut rgb_out, &mut depth_out)?;
+        let k = augment_into(&s, &p, w, h, &mut rgb_out, &mut depth_out)?;
         stage(2, &mut t);
         let path = m.lidar.as_ref().ok_or("no lidar")?;
         let mut points = vec![0f32; point_count(path, m.lidar_dims)? * m.lidar_dims];

@@ -282,7 +282,7 @@ fn augment_sample<'py>(
     let px = ow as usize * oh as usize;
     let (mut rgb_out, mut depth_out) = (vec![0u8; px * 3], vec![0u16; px]);
     let k2 = py
-        .detach(|| rigload_core::augment_into(sample, &p, ow, oh, &mut rgb_out, &mut depth_out))
+        .detach(|| rigload_core::augment_into(&sample, &p, ow, oh, &mut rgb_out, &mut depth_out))
         .map_err(to_py_err)?;
     let out = PyDict::new(py);
     out.set_item(

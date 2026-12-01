@@ -1,11 +1,11 @@
-workers=8 repeat=0 232 samples/s
-workers=8 repeat=1 231 samples/s
-workers=8 repeat=2 234 samples/s
-workers=8 repeat=3 232 samples/s
-workers=8 repeat=4 233 samples/s
+workers=8 repeat=0 245 samples/s
+workers=8 repeat=1 250 samples/s
+workers=8 repeat=2 248 samples/s
+workers=8 repeat=3 251 samples/s
+workers=8 repeat=4 247 samples/s
 
 rigload (aug) -> C:\CODING\RigLoad\bench\results\rigload_nuscenes_out1408x512.json
 
 | workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
 |---:|---:|---:|---:|---:|---:|
-| 8 | 232 (231–234) | 139 | 153 | 757 | 759 |
+| 8 | 248 (245–251) | 130 | 145 | 758 | 785 |

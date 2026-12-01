@@ -8,6 +8,7 @@
 //! producer thread and *moved* through the channel, so exactly one thread owns it at a time.
 
 use std::any::Any;
+use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::sync::{Arc, Mutex};
@@ -16,7 +17,7 @@ use std::thread::JoinHandle;
 use rayon::prelude::*;
 use rayon::{ThreadPool, ThreadPoolBuilder};
 
-use crate::decode::{Sample, decode_depth_into, decode_rgb_into, load_sample};
+use crate::decode::{Depth, Rgb, Sample, decode_depth_into, decode_rgb_into};
 use crate::error::{Error, Result};
 use crate::lidar::{
     Mat4, augment_lidar, point_count, project_sparse, read_points_into, transform_points,
@@ -323,6 +324,14 @@ fn missing_lidar(meta: &SampleMeta) -> Error {
     ))
 }
 
+thread_local! {
+    static SCRATCH: RefCell<Sample> = const { RefCell::new(Sample {
+        rgb: Rgb { width: 0, height: 0, data: Vec::new() },
+        depth: Depth { width: 0, height: 0, data: Vec::new() },
+        k: [[0.0; 3]; 3],
+    }) };
+}
+
 fn load_one(
     meta: &SampleMeta,
     index: usize,
@@ -333,16 +342,25 @@ fn load_one(
 ) -> Result<SampleOut> {
     // errors name their file
     let (mut p, k) = match &cfg.augment {
-        Some(a) => {
-            let s: Sample = load_sample(meta)?;
-            let p =
-                AugmentParams::draw(a, cfg.seed, epoch, index as u64, s.rgb.width, s.rgb.height);
+        Some(a) => SCRATCH.with_borrow_mut(|s| {
+            // Full-resolution decode buffers reused per thread: a fresh ~7 MB per sample meant
+            // new zeroed pages every time (2.8 M page faults per Linux run, Step 9).
+            let (sw, sh) = (meta.width, meta.height);
+            let px = sw as usize * sh as usize;
+            (s.rgb.width, s.rgb.height, s.depth.width, s.depth.height) = (sw, sh, sw, sh);
+            s.rgb.data.resize(px * 3, 0);
+            s.depth.data.resize(px, 0);
+            s.k = meta.k;
+            // the decoders check the file's size against the manifest's
+            decode_rgb_into(meta, &mut s.rgb.data)?;
+            decode_depth_into(meta, &mut s.depth.data)?;
+            let p = AugmentParams::draw(a, cfg.seed, epoch, index as u64, sw, sh);
             let k = augment_into(s, &p, w, h, rgb_slot, depth_slot).map_err(|e| Error::Decode {
                 path: meta.rgb.clone(),
                 msg: e.to_string(),
             })?;
-            (p, k)
-        }
+            Ok::<_, Error>((p, k))
+        })?,
         None => {
             // decoders write straight into the batch slots (load_batch checked the sizes)
             decode_rgb_into(meta, rgb_slot)?;
@@ -415,6 +433,7 @@ pub type SharedEpochIter = Mutex<EpochIter>;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::decode::load_sample;
     use crate::manifest::read_manifest;
     use std::path::PathBuf;
     use std::time::{Duration, Instant};
@@ -544,8 +563,8 @@ mod tests {
             let m = &samples[i];
             let p = AugmentParams::draw(a, 11, 0, i as u64, m.width, m.height);
             let (mut rgb, mut depth) = (vec![0; px * 3], vec![0; px]);
-            let k =
-                augment_into(load_sample(m).unwrap(), &p, 640, 192, &mut rgb, &mut depth).unwrap();
+            let s = load_sample(m).unwrap();
+            let k = augment_into(&s, &p, 640, 192, &mut rgb, &mut depth).unwrap();
             assert_eq!(b.rgb[j * px * 3..(j + 1) * px * 3], rgb[..]);
             assert_eq!(b.depth[j * px..(j + 1) * px], depth[..]);
             assert_eq!(b.k[j], k);

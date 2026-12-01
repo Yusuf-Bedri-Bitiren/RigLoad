@@ -1,0 +1,35 @@
+workers=0 repeat=0 60 samples/s
+workers=0 repeat=1 64 samples/s
+workers=0 repeat=2 62 samples/s
+workers=0 repeat=3 67 samples/s
+workers=0 repeat=4 69 samples/s
+workers=2 repeat=0 118 samples/s
+workers=2 repeat=1 102 samples/s
+workers=2 repeat=2 112 samples/s
+workers=2 repeat=3 112 samples/s
+workers=2 repeat=4 106 samples/s
+workers=4 repeat=0 149 samples/s
+workers=4 repeat=1 152 samples/s
+workers=4 repeat=2 168 samples/s
+workers=4 repeat=3 154 samples/s
+workers=4 repeat=4 147 samples/s
+workers=6 repeat=0 133 samples/s
+workers=6 repeat=1 115 samples/s
+workers=6 repeat=2 133 samples/s
+workers=6 repeat=3 137 samples/s
+workers=6 repeat=4 154 samples/s
+workers=8 repeat=0 116 samples/s
+workers=8 repeat=1 93 samples/s
+workers=8 repeat=2 153 samples/s
+workers=8 repeat=3 133 samples/s
+workers=8 repeat=4 150 samples/s
+
+torchvision (aug) -> /home/yusuf-bedri/rigload/bench/results/torchvision_nuscenes_aug_lidar_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 64 (60–69) | 487 | 672 | 699 | 490 |
+| 2 | 112 (102–118) | 276 | 626 | 209 | 1342 |
+| 4 | 152 (147–168) | 7 | 895 | 418 | 2233 |
+| 6 | 133 (115–154) | 10 | 1394 | 619 | 3030 |
+| 8 | 133 (93–153) | 12 | 1663 | 793 | 3944 |

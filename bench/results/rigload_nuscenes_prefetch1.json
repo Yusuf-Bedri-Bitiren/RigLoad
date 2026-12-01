@@ -1,7 +1,7 @@
 {
   "env": {
-    "date_utc": "2026-11-30T09:56:13+00:00",
-    "git": "86ba02e-dirty",
+    "date_utc": "2026-11-30T22:51:20+00:00",
+    "git": "d92a313-dirty",
     "os": "Windows-11-10.0.26200-SP0",
     "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
     "cores_physical": 12,
@@ -19,7 +19,7 @@
       "opencv-python-headless": "5.1.0.95",
       "psutil": "7.2.2"
     },
-    "available_ram_gib_at_start": 4.9,
+    "available_ram_gib_at_start": 5.4,
     "power_throttling_disabled": true
   },
   "config": {
@@ -44,61 +44,61 @@
       "workers": 8,
       "repeats": [
         {
-          "samples_per_s": 413.5157448848924,
-          "batch_p50_ms": 77.39985000807792,
-          "batch_p99_ms": 82.68200191669166,
-          "cpu_percent": 742.6995841153625,
-          "peak_rss_mb": 618.42578125
+          "samples_per_s": 468.52669488490284,
+          "batch_p50_ms": 67.51080008689314,
+          "batch_p99_ms": 86.22205508174375,
+          "cpu_percent": 759.5256967860729,
+          "peak_rss_mb": 657.15625
         },
         {
-          "samples_per_s": 412.54143138708156,
-          "batch_p50_ms": 77.81364989932626,
-          "batch_p99_ms": 90.8690409804694,
-          "cpu_percent": 769.8221860112126,
-          "peak_rss_mb": 635.18359375
+          "samples_per_s": 468.3180063756656,
+          "batch_p50_ms": 67.88154994137585,
+          "batch_p99_ms": 79.27785016829148,
+          "cpu_percent": 760.7118658250558,
+          "peak_rss_mb": 659.49609375
         },
         {
-          "samples_per_s": 392.16704338635395,
-          "batch_p50_ms": 80.07959998212755,
-          "batch_p99_ms": 110.77769297175108,
-          "cpu_percent": 760.8449149032127,
-          "peak_rss_mb": 623.3671875
+          "samples_per_s": 471.57019932837215,
+          "batch_p50_ms": 67.56965001113713,
+          "batch_p99_ms": 79.57196906441821,
+          "cpu_percent": 757.5517362257541,
+          "peak_rss_mb": 666.58984375
         },
         {
-          "samples_per_s": 407.65370685052625,
-          "batch_p50_ms": 78.24525004252791,
-          "batch_p99_ms": 94.38478800933805,
-          "cpu_percent": 737.1472465998286,
-          "peak_rss_mb": 636.98046875
+          "samples_per_s": 462.4706288890234,
+          "batch_p50_ms": 69.57420008257031,
+          "batch_p99_ms": 84.40538197755812,
+          "cpu_percent": 763.6335498175688,
+          "peak_rss_mb": 663.00390625
         },
         {
-          "samples_per_s": 416.9410533223811,
-          "batch_p50_ms": 77.6544000254944,
-          "batch_p99_ms": 82.45128495851532,
-          "cpu_percent": 751.5661076734002,
-          "peak_rss_mb": 635.5078125
+          "samples_per_s": 456.11267237224916,
+          "batch_p50_ms": 70.03685005474836,
+          "batch_p99_ms": 88.54292502859606,
+          "cpu_percent": 767.9826815903186,
+          "peak_rss_mb": 662.3046875
         }
       ],
       "median": {
-        "samples_per_s": 412.54143138708156,
-        "batch_p50_ms": 77.81364989932626,
-        "batch_p99_ms": 90.8690409804694,
-        "cpu_percent": 751.5661076734002,
-        "peak_rss_mb": 635.18359375
+        "samples_per_s": 468.3180063756656,
+        "batch_p50_ms": 67.88154994137585,
+        "batch_p99_ms": 84.40538197755812,
+        "cpu_percent": 760.7118658250558,
+        "peak_rss_mb": 662.3046875
       },
       "min": {
-        "samples_per_s": 392.16704338635395,
-        "batch_p50_ms": 77.39985000807792,
-        "batch_p99_ms": 82.45128495851532,
-        "cpu_percent": 737.1472465998286,
-        "peak_rss_mb": 618.42578125
+        "samples_per_s": 456.11267237224916,
+        "batch_p50_ms": 67.51080008689314,
+        "batch_p99_ms": 79.27785016829148,
+        "cpu_percent": 757.5517362257541,
+        "peak_rss_mb": 657.15625
       },
       "max": {
-        "samples_per_s": 416.9410533223811,
-        "batch_p50_ms": 80.07959998212755,
-        "batch_p99_ms": 110.77769297175108,
-        "cpu_percent": 769.8221860112126,
-        "peak_rss_mb": 636.98046875
+        "samples_per_s": 471.57019932837215,
+        "batch_p50_ms": 70.03685005474836,
+        "batch_p99_ms": 88.54292502859606,
+        "cpu_percent": 767.9826815903186,
+        "peak_rss_mb": 666.58984375
       }
     }
   ]

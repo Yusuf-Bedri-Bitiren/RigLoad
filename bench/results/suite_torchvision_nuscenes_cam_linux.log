@@ -1,0 +1,35 @@
+workers=0 repeat=0 90 samples/s
+workers=0 repeat=1 94 samples/s
+workers=0 repeat=2 88 samples/s
+workers=0 repeat=3 95 samples/s
+workers=0 repeat=4 86 samples/s
+workers=2 repeat=0 166 samples/s
+workers=2 repeat=1 163 samples/s
+workers=2 repeat=2 159 samples/s
+workers=2 repeat=3 155 samples/s
+workers=2 repeat=4 133 samples/s
+workers=4 repeat=0 201 samples/s
+workers=4 repeat=1 207 samples/s
+workers=4 repeat=2 214 samples/s
+workers=4 repeat=3 204 samples/s
+workers=4 repeat=4 207 samples/s
+workers=6 repeat=0 200 samples/s
+workers=6 repeat=1 202 samples/s
+workers=6 repeat=2 241 samples/s
+workers=6 repeat=3 246 samples/s
+workers=6 repeat=4 257 samples/s
+workers=8 repeat=0 222 samples/s
+workers=8 repeat=1 202 samples/s
+workers=8 repeat=2 195 samples/s
+workers=8 repeat=3 215 samples/s
+workers=8 repeat=4 189 samples/s
+
+torchvision (aug) -> /home/yusuf-bedri/rigload/bench/results/torchvision_nuscenes_cam_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 90 (86–95) | 354 | 450 | 763 | 403 |
+| 2 | 159 (133–166) | 189 | 453 | 198 | 1110 |
+| 4 | 207 (201–214) | 12 | 637 | 397 | 1799 |
+| 6 | 241 (200–257) | 4 | 861 | 591 | 2484 |
+| 8 | 202 (189–222) | 5 | 1045 | 757 | 3193 |

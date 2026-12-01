@@ -1,0 +1,35 @@
+workers=1 repeat=0 76 samples/s
+workers=1 repeat=1 75 samples/s
+workers=1 repeat=2 77 samples/s
+workers=1 repeat=3 81 samples/s
+workers=1 repeat=4 80 samples/s
+workers=2 repeat=0 130 samples/s
+workers=2 repeat=1 146 samples/s
+workers=2 repeat=2 105 samples/s
+workers=2 repeat=3 126 samples/s
+workers=2 repeat=4 129 samples/s
+workers=4 repeat=0 151 samples/s
+workers=4 repeat=1 129 samples/s
+workers=4 repeat=2 150 samples/s
+workers=4 repeat=3 190 samples/s
+workers=4 repeat=4 186 samples/s
+workers=8 repeat=0 139 samples/s
+workers=8 repeat=1 145 samples/s
+workers=8 repeat=2 142 samples/s
+workers=8 repeat=3 116 samples/s
+workers=8 repeat=4 142 samples/s
+workers=16 repeat=0 124 samples/s
+workers=16 repeat=1 132 samples/s
+workers=16 repeat=2 140 samples/s
+workers=16 repeat=3 137 samples/s
+workers=16 repeat=4 127 samples/s
+
+spdl (aug) -> /home/yusuf-bedri/rigload/bench/results/spdl_nuscenes_cam_linux.json
+
+| workers | samples/s median (min–max) | batch p50 ms | batch p99 ms | CPU % | peak RSS MB |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 77 (75–81) | 401 | 517 | 99 | 582 |
+| 2 | 129 (105–146) | 241 | 351 | 190 | 602 |
+| 4 | 151 (129–190) | 200 | 293 | 333 | 659 |
+| 8 | 142 (116–145) | 221 | 406 | 393 | 791 |
+| 16 | 132 (124–140) | 239 | 435 | 431 | 1048 |
