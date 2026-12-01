@@ -17,3 +17,7 @@ crate-type = ["cdylib"]
 numpy = "0.30"
 pyo3 = "0.30"
 rigload-core = { path = "../rigload-core" }
+
+[features]
+# maturin develop --release --features turbojpeg (needs cmake + NASM)
+turbojpeg = ["rigload-core/turbojpeg"]

@@ -19,6 +19,13 @@ fast_image_resize = "6"
 # safe &mut [u16] / [f32] -> &mut [u8] views, so decoders and file reads write straight into
 # batch buffers (Step 7); already in the tree via `image`
 bytemuck = "1"
+# optional libjpeg-turbo JPEG decode (C library, SIMD): ~1.3x faster per JPEG than the pure-Rust
+# decoder on nuScenes (Step 9). Building it needs cmake and NASM; `require-simd` (a default
+# feature) fails the build rather than silently producing a slow non-SIMD library.
+turbojpeg = { version = "1.5", optional = true }
+
+[features]
+turbojpeg = ["dep:turbojpeg"]
 
 [dev-dependencies]
 # decode micro-benchmarks; no plots, no rayon
