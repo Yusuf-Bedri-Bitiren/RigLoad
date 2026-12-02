@@ -402,6 +402,30 @@ Cost: each thread keeps ~7 MB (16 threads: ~115 MB), visible in the RSS columns 
 torchvision peaks at 4 workers here and slows at 6–8 (133). Best against best: 463 vs 152
 (3.0×). Spreads are wider than on Windows; treat the Linux medians as ±10 %.
 
+### Optional libjpeg-turbo decode (`--features turbojpeg`)
+
+JPEG decode is rigload's largest stage on nuScenes (46 %), and libjpeg-turbo decodes a
+1600×900 JPEG in 5.16 ms against the pure-Rust decoder's 6.69 (`decode_nuscenes.json`). The
+feature decodes JPEGs with libjpeg-turbo straight into the batch slot (per-thread decompressor
+and file buffer); other formats stay with the `image` crate. Default builds don't change.
+
+The first Windows build was *slower* than pure Rust: with the Visual Studio generator the
+`cmake` crate overwrites CMake's Release flags and drops `/O2`, so libjpeg-turbo's C code ran
+unoptimized. `.cargo/config.toml` now selects Ninja (keeps `/O2 /Ob2`) and links the C runtime
+DLL (`.cargo/turbojpeg.cmake`). Building the feature needs cmake, NASM and ninja.
+
+Interleaved A/B in the loader, camera path, nuScenes 704×256, 5 rounds:
+
+| threads | Windows | Linux (WSL2) |
+|---:|---:|---:|
+| 1 | 1.175× | 1.07× |
+| 8 | 1.16× | 1.09× |
+| 16 | 1.14× | ~1.00× (0.84–1.10 per round) |
+
+The Windows A/B ran on the Ninja build just before the C-runtime fix (same compiled code, a
+different C runtime linked). The Linux A/B ran while the machine was noisy (single-thread
+throughput ~25 % below other runs), so read it as "small gain, at most ~10 %".
+
 ### What each optimization contributed (from each step's own A/B)
 
 | optimization | measured | where |
@@ -410,6 +434,7 @@ torchvision peaks at 4 workers here and slows at 6–8 (133). Best against best:
 | decode straight into batch slots | 1.13× (1 thread), 1.21× (8), no aug | Step 7, `step7_decode_ab.log` |
 | `.bin` read straight into the batch buffer | 194 → 470 at 8 threads, *together with* fitting the data in RAM | Step 11 |
 | per-thread decode buffers + `Resizer` | 1.18× / 1.27× (Windows, 8 / 16 threads), 1.22× / 1.44× (Linux) | Step 9, `step9_alloc_ab_*.log` |
+| optional `turbojpeg` feature (libjpeg-turbo instead of the pure-Rust JPEG decoder) | Windows 1.175× / 1.16× / 1.14× at 1 / 8 / 16 threads; Linux 1.07× / 1.09× / ~1.00× (noisy: 0.84–1.10 per round at 16) | Step 9, `step9_turbojpeg_ab_*.log` |
 | prefetch depth > 1 | none measurable | Step 9 |
 | pinned host memory | net loss (≈27 vs ≈15 ms per batch) | Step 7, `handoff.json` |
 

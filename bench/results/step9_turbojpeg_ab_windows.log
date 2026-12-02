@@ -1,0 +1,8 @@
+﻿round 0: 1 thr A 89 B 107, 8 thr A 507 B 538, 16 thr A 597 B 723
+round 1: 1 thr A 87 B 106, 8 thr A 488 B 565, 16 thr A 618 B 706
+round 2: 1 thr A 87 B 100, 8 thr A 508 B 562, 16 thr A 613 B 681
+round 3: 1 thr A 85 B 100, 8 thr A 476 B 596, 16 thr A 586 B 677
+round 4: 1 thr A 88 B 103, 8 thr A 494 B 579, 16 thr A 630 B 648
+ 1 threads: median B/A 1.175; per round ['1.211', '1.214', '1.145', '1.173', '1.175']
+ 8 threads: median B/A 1.157; per round ['1.060', '1.157', '1.106', '1.253', '1.171']
+16 threads: median B/A 1.142; per round ['1.213', '1.142', '1.111', '1.154', '1.028']

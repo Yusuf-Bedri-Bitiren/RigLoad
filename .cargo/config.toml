@@ -1,0 +1,10 @@
+﻿# Used only by the optional `turbojpeg` feature (libjpeg-turbo built from source by the
+# turbojpeg-sys crate through the `cmake` crate).
+[env]
+# With the Visual Studio generator the `cmake` crate overwrites CMAKE_C_FLAGS_RELEASE and strips
+# every /O flag, so libjpeg-turbo's C code was built unoptimized on Windows (slower than the
+# pure-Rust decoder). Ninja keeps CMake's own "/O2 /Ob2" (Linux builds were never affected).
+# Needs `ninja` on PATH: `pip install ninja`.
+CMAKE_GENERATOR = "Ninja"
+# Sets WITH_CRT_DLL so libjpeg-turbo links the same C runtime DLL as Rust (else LNK4098).
+CMAKE_TOOLCHAIN_FILE = { value = ".cargo/turbojpeg.cmake", relative = true }

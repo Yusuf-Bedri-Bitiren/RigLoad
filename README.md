@@ -78,6 +78,9 @@ python -m venv .venv
 cargo test
 ```
 
+Optional libjpeg-turbo JPEG decode (1.14–1.18× in the loader on Windows, less on Linux; needs
+cmake, NASM and ninja): `maturin develop --release --features turbojpeg`.
+
 Synthetic RGB-D + LiDAR data (seeded; a 20-sample set is committed in `tests/fixtures/synthetic/`):
 
 ```powershell
