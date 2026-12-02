@@ -33,7 +33,8 @@ impl Loader {
     #[pyo3(signature = (manifest, batch_size=32, num_threads=None, prefetch=2, seed=0, shuffle=true,
                         drop_last=false, augment=false, out_size=(640, 192), crop_scale=(0.8, 1.0),
                         flip_prob=0.5, jitter=0.2, lidar=false,
-                        yaw_range=std::f64::consts::FRAC_PI_4, scale_range=(0.95, 1.05)))]
+                        yaw_range=std::f64::consts::FRAC_PI_4, scale_range=(0.95, 1.05),
+                        low_priority=true))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
@@ -52,6 +53,7 @@ impl Loader {
         lidar: bool,
         yaw_range: f64,
         scale_range: (f64, f64),
+        low_priority: bool,
     ) -> PyResult<Self> {
         let num_threads = num_threads
             .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get()));
@@ -75,6 +77,7 @@ impl Loader {
                 scale_range,
             }),
             lidar,
+            low_priority,
         };
         let inner = rigload_core::Loader::new(samples, cfg).map_err(to_py_err)?;
         Ok(Self { inner })

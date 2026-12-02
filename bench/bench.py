@@ -112,7 +112,10 @@ def make_loader(a, dataset, workers: int):
         return rigload.Loader(a.manifest, batch_size=a.batch_size, num_threads=workers,
                               prefetch=a.prefetch, seed=a.seed, shuffle=True, drop_last=True,
                               augment=not a.no_augment, out_size=a.out_size,
-                              lidar=a.lidar)
+                              lidar=a.lidar,
+                              # bench.py has no consumer: measure the raw ceiling; train.py
+                              # sets low_priority=True, the Loader default
+                              low_priority=getattr(a, "low_priority", False))
     if a.loader == "dali":
         from baseline_dali import DaliLoader
 

@@ -1,0 +1,1 @@
+rigload 704,256 workers=16 cpus=all lidar=False: 62 samples/s, step p50 246 ms, data wait 1%, GPU util 93 %, loss 9.35 -> 6.04

@@ -87,7 +87,65 @@ def plot(setup, metric: str, ylabel: str, title: str, out: str) -> None:
     print(f"-> {PLOTS / out}")
 
 
+TRAIN_ORDER = ["torchvision", "spdl", "dali", "rigload"]
+# GPU-only ceilings, NCHW (step10_gpu_ceiling_*.log)
+CEILING = {"704x256": {"": 68, "_linux": 68}, "352x128": {"": 227, "_linux": 230}}
+
+
+def plot_training(size: str, out: str) -> None:
+    """Step 10: samples/s and GPU utilization while training, per loader, all threads vs 4 cores,
+    Windows and Linux side by side (same y scales)."""
+    settings = [("all", "all threads", "#2a78d6"), ("4cpu", "4 cores", "#eb6834")]
+    fig, axes = plt.subplots(2, 2, figsize=(9, 6.2), dpi=150, sharey="row")
+    fig.patch.set_facecolor("#fcfcfb")
+    for col, (suffix, os_name) in enumerate((("", "Windows 11"), ("_linux", "Linux (WSL2)"))):
+        names = [n for n in TRAIN_ORDER if (RESULTS / f"train_{n}_{size}_all{suffix}.json").exists()]
+        for row, (metric, label) in enumerate((("samples_per_s", "samples/s"),
+                                               ("gpu_util_mean", "GPU utilization, %"))):
+            ax = axes[row][col]
+            ax.set_facecolor("#fcfcfb")
+            for k, (tag, set_label, color) in enumerate(settings):
+                xs = [i + (k - 0.5) * 0.38 for i in range(len(names))]
+                vals = [json.loads((RESULTS / f"train_{n}_{size}_{tag}{suffix}.json").read_text())
+                        ["results"][metric] for n in names]
+                bars = ax.bar(xs, vals, width=0.36, color=color, label=set_label,
+                              edgecolor="#fcfcfb", linewidth=2)
+                ax.bar_label(bars, fmt="%.0f", fontsize=7, color=MUTED, padding=2)
+            if metric == "samples_per_s":
+                ceil = CEILING[size][suffix]
+                ax.axhline(ceil, color=MUTED, linewidth=1, linestyle="--")
+                ax.text(len(names) - 0.5, ceil, f"GPU alone: {ceil}", ha="right", va="bottom",
+                        fontsize=7, color=MUTED)
+                ax.set_title(os_name, color=INK, loc="left", fontsize=10)
+            ax.set_xticks(range(len(names)), [LOADERS[n][0].split(" ")[0] for n in names],
+                          fontsize=8)
+            ax.set_ylabel(label if col == 0 else "", color=MUTED)
+            ax.set_ylim(0, 110 if metric == "gpu_util_mean" else CEILING[size][suffix] * 1.15)
+            ax.grid(axis="y", color=GRID, linewidth=0.8)
+            ax.set_axisbelow(True)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            for side in ("left", "bottom"):
+                ax.spines[side].set_color(GRID)
+            ax.tick_params(colors=MUTED)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=8, labelcolor=INK, ncol=2,
+               loc="upper center")
+    fig.text(0.01, 0.035, f"Training a ResNet-18 depth U-Net, {size.replace('x', '×')}, batch 16, "
+             "fp16, nuScenes mini; RTX 3050 Laptop, i5-12500H. One run each.", color=MUTED,
+             fontsize=7)
+    fig.text(0.01, 0.01, "All threads: all 16 logical CPUs; workers/threads rigload 16, SPDL and "
+             "DALI 8, torchvision 4 (RAM). 4 cores: pinned to one logical CPU per P-core, "
+             "4 workers/threads each.", color=MUTED, fontsize=7)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.96))
+    PLOTS.mkdir(exist_ok=True)
+    fig.savefig(PLOTS / out, facecolor=fig.get_facecolor())
+    print(f"-> {PLOTS / out}")
+
+
 if __name__ == "__main__":
+    plot_training("352x128", "train_352x128.png")
+    plot_training("704x256", "train_704x256.png")
     sps, rss = "samples/s (median, min-max bars)", "peak RSS, MB (all processes)"
     plot(WINDOWS, "samples_per_s", sps, "Throughput", "nuscenes_throughput.png")
     plot(WINDOWS, "peak_rss_mb", rss, "Memory", "nuscenes_memory.png")

@@ -1,0 +1,1 @@
+torchvision 704,256 workers=4 cpus=0,2,4,6 lidar=False: 62 samples/s, step p50 255 ms, data wait 2%, GPU util 95 %, loss 10.49 -> 8.46

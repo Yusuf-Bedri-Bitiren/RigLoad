@@ -1,0 +1,64 @@
+{
+  "env": {
+    "date_utc": "2026-12-02T12:31:45+00:00",
+    "git": "07ecd2e-dirty",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 12,
+    "cores_logical": 16,
+    "ram_gib": 15.7,
+    "power_plugged": true,
+    "python": "3.13.5",
+    "torch_threads": 12,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "albumentationsx": "2.6.6",
+      "opencv-python-headless": "5.1.0.95",
+      "psutil": "7.2.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "cpus": [
+      0,
+      2,
+      4,
+      6
+    ]
+  },
+  "config": {
+    "loader": "rigload",
+    "manifest": "C:\\CODING\\RigLoad\\data\\nuscenes\\manifest.jsonl",
+    "workers": 4,
+    "cpus": "0,2,4,6",
+    "lidar": false,
+    "out_size": "352,128",
+    "batch_size": 16,
+    "prefetch": 2,
+    "warmup": 30,
+    "steps": 300,
+    "out": "C:\\CODING\\RigLoad\\bench\\results\\train_rigload_352x128_4cpu.json",
+    "model": "ResNet-18 + U-Net decoder (Monodepth2 layout)",
+    "precision": "fp16 autocast",
+    "output_size": [
+      352,
+      128
+    ]
+  },
+  "results": {
+    "samples_per_s": 149.18162503568578,
+    "step_ms_p50": 102.0795499207452,
+    "step_ms_p99": 108.2289158552885,
+    "data_wait_share": 0.17381006021017895,
+    "gpu_util_mean": 67.08566108007449,
+    "gpu_util_samples": 537,
+    "cpu_percent": 183.80613631512716,
+    "peak_rss_mb": 2035.4921875,
+    "gpu_peak_mem_mb": 883.09228515625,
+    "loss_first_last": [
+      8.814340591430664,
+      5.47437858581543
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+spdl 704,256 workers=4 cpus=0,2,4,6 lidar=False: 61 samples/s, step p50 260 ms, data wait 0%, GPU util 94 %, loss 8.22 -> 5.76

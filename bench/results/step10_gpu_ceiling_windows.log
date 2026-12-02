@@ -1,0 +1,4 @@
+﻿704x256 batch 16: 237 ms/step, 68 samples/s (GPU only, channels_last=False)
+352x128 batch 16: 70 ms/step, 227 samples/s (GPU only, channels_last=False)
+704x256 batch 16: 713 ms/step, 22 samples/s (GPU only, channels_last=True)
+352x128 batch 16: 161 ms/step, 100 samples/s (GPU only, channels_last=True)

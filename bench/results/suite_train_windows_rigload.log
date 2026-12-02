@@ -1,0 +1,12 @@
+﻿run  train_rigload_704x256_all
+run  train_rigload_704x256_all_lidar
+run  train_rigload_704x256_4cpu
+run  train_rigload_704x256_4cpu_lidar
+run  train_rigload_352x128_all
+run  train_rigload_352x128_all_lidar
+run  train_rigload_352x128_4cpu
+run  train_rigload_352x128_4cpu_lidar
+run  train_rigload_352x128_all_4threads
+run  train_rigload_352x128_all_8threads
+run  train_rigload_352x128_4cpu_2threads
+run  train_rigload_352x128_4cpu_3threads

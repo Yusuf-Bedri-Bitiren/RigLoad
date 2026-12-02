@@ -60,7 +60,11 @@ class Loader:
     lands on the augmented image, at depth matching batch["depth"] / batch["depth_scale"].
     Batches then also hold "depth_sparse" (the points re-projected, nearest wins),
     "points" (N, lidar_dims) float32 for all samples, and "point_offsets" (B + 1,): sample j owns
-    rows point_offsets[j]:point_offsets[j + 1]."""
+    rows point_offsets[j]:point_offsets[j + 1].
+
+    low_priority=True (default): worker threads run below normal priority, so the training
+    loop's own thread always gets a CPU (4 workers on 4 cores: 155 -> 181 samples/s in
+    training). Pass False only to benchmark the loader with no consumer."""
 
     def __init__(
         self,
@@ -79,6 +83,7 @@ class Loader:
         lidar: bool = False,
         yaw_range: float = 0.7853981633974483,
         scale_range: tuple[float, float] = (0.95, 1.05),
+        low_priority: bool = True,
     ) -> None: ...
     def __len__(self) -> int: ...
     def __iter__(self) -> EpochIterator: ...

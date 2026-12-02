@@ -1,4 +1,4 @@
-﻿# Used only by the optional `turbojpeg` feature (libjpeg-turbo built from source by the
+# Used only by the optional `turbojpeg` feature (libjpeg-turbo built from source by the
 # turbojpeg-sys crate through the `cmake` crate).
 [env]
 # With the Visual Studio generator the `cmake` crate overwrites CMAKE_C_FLAGS_RELEASE and strips

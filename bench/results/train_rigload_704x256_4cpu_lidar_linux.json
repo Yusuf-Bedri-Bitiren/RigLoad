@@ -1,0 +1,62 @@
+{
+  "env": {
+    "date_utc": "2026-12-02T12:54:15+00:00",
+    "git": "d92a313-dirty",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 8,
+    "cores_logical": 16,
+    "ram_gib": 11.7,
+    "power_plugged": null,
+    "python": "3.12.3",
+    "torch_threads": 8,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "psutil": "7.2.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "cpus": [
+      0,
+      2,
+      4,
+      6
+    ]
+  },
+  "config": {
+    "loader": "rigload",
+    "manifest": "/home/yusuf-bedri/rigload/data/nuscenes/manifest.jsonl",
+    "workers": 4,
+    "cpus": "0,2,4,6",
+    "lidar": true,
+    "out_size": "704,256",
+    "batch_size": 16,
+    "prefetch": 2,
+    "warmup": 30,
+    "steps": 150,
+    "out": "/home/yusuf-bedri/rigload/bench/results/train_rigload_704x256_4cpu_lidar_linux.json",
+    "model": "ResNet-18 + U-Net decoder (Monodepth2 layout)",
+    "precision": "fp16 autocast",
+    "output_size": [
+      704,
+      256
+    ]
+  },
+  "results": {
+    "samples_per_s": 63.05000267297593,
+    "step_ms_p50": 251.80734349999057,
+    "step_ms_p99": 270.58251287999553,
+    "data_wait_share": 0.0016345860614574903,
+    "gpu_util_mean": 96.20135135135135,
+    "gpu_util_samples": 740,
+    "cpu_percent": 172.54684064837744,
+    "peak_rss_mb": 2475.58984375,
+    "gpu_peak_mem_mb": 2792.1923828125,
+    "loss_first_last": [
+      9.562314987182617,
+      5.971827507019043
+    ]
+  }
+}

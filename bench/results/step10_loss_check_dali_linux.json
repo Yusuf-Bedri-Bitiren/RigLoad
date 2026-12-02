@@ -1,0 +1,61 @@
+{
+  "env": {
+    "date_utc": "2026-12-02T13:31:53+00:00",
+    "git": "d92a313-dirty",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores_physical": 8,
+    "cores_logical": 16,
+    "ram_gib": 11.7,
+    "power_plugged": null,
+    "python": "3.12.3",
+    "torch_threads": 8,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "numpy": "2.5.4",
+      "pillow": "13.0.0",
+      "psutil": "7.2.2"
+    },
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "cpus": "all"
+  },
+  "config": {
+    "loader": "dali",
+    "manifest": "/home/yusuf-bedri/rigload/data/nuscenes/manifest.jsonl",
+    "workers": 8,
+    "cpus": null,
+    "lidar": false,
+    "out_size": "352,128",
+    "batch_size": 16,
+    "prefetch": 2,
+    "warmup": 30,
+    "steps": 600,
+    "out": "/mnt/c/CODING/RigLoad/bench/results/step10_loss_check_dali_linux.json",
+    "model": "ResNet-18 + U-Net decoder (Monodepth2 layout)",
+    "precision": "fp16 autocast",
+    "output_size": [
+      352,
+      128
+    ]
+  },
+  "results": {
+    "samples_per_s": 155.5633090433374,
+    "step_ms_p50": 95.37034099999175,
+    "step_ms_p99": 150.9403284099963,
+    "data_wait_share": 0.10134232960768716,
+    "gpu_util_mean": 72.40771812080537,
+    "gpu_util_samples": 1192,
+    "cpu_percent": 365.5899807632016,
+    "peak_rss_mb": 2759.23828125,
+    "gpu_peak_mem_mb": 883.09228515625,
+    "loss_first_last": [
+      7.640859127044678,
+      6.620838165283203
+    ],
+    "loss_mean_first20_last20": [
+      9.05541763305664,
+      6.300515866279602
+    ]
+  }
+}

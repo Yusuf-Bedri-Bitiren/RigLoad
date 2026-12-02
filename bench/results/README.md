@@ -435,8 +435,78 @@ throughput ~25 % below other runs), so read it as "small gain, at most ~10 %".
 | `.bin` read straight into the batch buffer | 194 → 470 at 8 threads, *together with* fitting the data in RAM | Step 11 |
 | per-thread decode buffers + `Resizer` | 1.18× / 1.27× (Windows, 8 / 16 threads), 1.22× / 1.44× (Linux) | Step 9, `step9_alloc_ab_*.log` |
 | optional `turbojpeg` feature (libjpeg-turbo instead of the pure-Rust JPEG decoder) | Windows 1.175× / 1.16× / 1.14× at 1 / 8 / 16 threads; Linux 1.07× / 1.09× / ~1.00× (noisy: 0.84–1.10 per round at 16) | Step 9, `step9_turbojpeg_ab_*.log` |
+| worker threads below normal priority (`low_priority=True`, the default) | training, 4 cores: 149 → 181 samples/s (Windows); all threads: 161 → 178 | Step 10, `train_rigload_352x128_*normalprio.json` |
 | prefetch depth > 1 | none measurable | Step 9 |
 | pinned host memory | net loss (≈27 vs ≈15 ms per batch) | Step 7, `handoff.json` |
+
+## Step 10: training on the GPU (`bench/train.py`)
+
+A ResNet-18 encoder with a Monodepth2-style U-Net decoder (random init) learns metric depth from
+RGB, supervised by the LiDAR depth (masked L1); batch 16, fp16 autocast, AdamW; nuScenes mini;
+RTX 3050 Laptop (4 GB). 30 warm-up steps, then 300 timed steps (150 at 704×256), one run per
+setting. Metrics over the timed steps: samples/s, step time, share of each step spent waiting
+for data, GPU utilization (pynvml every 50 ms), CPU %, peak RSS. Files: `train_*.json`
+(`*_linux` under WSL2), GPU-only ceilings in `step10_gpu_ceiling_*.log` (`bench/gpu_ceiling.py`).
+
+Settings: **all threads** (16 logical CPUs; workers / threads per loader as in Step 9:
+rigload 16, SPDL and DALI 8, torchvision 4, the most that fit in RAM next to training) and
+**4 cores** (process and its workers pinned to one logical CPU per P-core, 4 workers / threads
+each; under WSL2 these are 4 virtual CPUs). Every loader feeds the same loop; DALI and
+dataio-rs have no LiDAR, so the main comparison supervises with the stored LiDAR depth image.
+
+**GPU-only ceiling** (no loader, random tensors): 68 samples/s at 704×256 and 227 / 230 at
+352×128 (Windows / Linux). 352×128 stands in for a faster training GPU, where the loader has
+to keep up.
+
+![training, 352x128](../plots/train_352x128.png)
+
+**352×128, samples/s (GPU utilization)**
+
+| loader | Windows, all | Windows, 4 cores | Linux, all | Linux, 4 cores | RAM |
+|---|---:|---:|---:|---:|---:|
+| torchvision + DataLoader | 179 (78 %) | 179 (79 %) | **195** (86 %) | 190 (85 %) | 4.1–4.5 GB |
+| SPDL | 144 (63 %) | 170 (75 %) | 103 (45 %) | 164 (72 %) | 2.1–2.4 GB |
+| DALI (GPU) | — | — | 166 (78 %) | 163 (76 %) | 2.8 GB |
+| rigload | 178 (78 %) | **181** (79 %) | 184 (82 %) | **203** (90 %) | 2.0–2.3 GB |
+| + LiDAR: torchvision | 174 | 169 | 177 | 173 | 4.2–4.7 GB |
+| + LiDAR: rigload | 175 | **183** | 189 | **202** | 2.1–2.4 GB |
+
+**704×256** is GPU-bound for every loader: 60–64 samples/s, GPU 80–96 % busy (DALI 61,
+SPDL 52–61, torchvision 59–63, rigload 61–64; LiDAR included). On this GPU at full output
+size the loader choice changes RAM, not speed.
+
+- **With 4 cores, rigload keeps the GPU busiest:** 203 samples/s on Linux, 1.07× torchvision,
+  1.24× DALI and SPDL; with LiDAR 1.16× torchvision (202 vs 173). On Windows it ties
+  torchvision on the camera path (181 vs 179) and leads with LiDAR (183 vs 169, 1.08×).
+- **With all threads, torchvision leads on Linux** (195 vs 184): 16 rigload threads crowd the
+  training thread. rigload at 4 threads gets 198, at 8 threads 194
+  (`train_rigload_352x128_all_*threads_linux.json`). Rule of thumb: in training, give rigload
+  fewer threads than cores (best measured: 2–3 threads on 4 cores, 4 on 16).
+- **DALI is the fastest loader alone (Step 9: 626 samples/s) but not in training here:** its
+  decode and resize run on the same 4 GB GPU as the model, which then trains slower
+  (163–166 samples/s, GPU 76–78 % busy with ~4 % data wait). On a bigger GPU this cost
+  shrinks; on a small one it decides.
+- **SPDL with 8 threads loses on Linux** (103 samples/s, GPU 45 % busy): its Python threads and
+  the training loop share one GIL. Pinned to 4 cores it recovers to 164.
+- **Memory:** rigload, SPDL and DALI need 2.0–2.8 GB in total; torchvision 4.1–4.7 GB (four
+  worker processes, each with torch).
+
+**Three pitfalls found on the way, each now handled in `train.py`:**
+1. **cuDNN on Windows:** with `channels_last` + fp16, cuDNN 9.24's batch-norm kernels took 73 %
+   of GPU time and made training 4.5× slower than on Linux (22 vs 79 samples/s at 704×256).
+   Training runs in NCHW (same speed on both OSes); NHWC batches (rigload, DALI) are made
+   contiguous NCHW on the GPU first, or they hit the slow path again.
+2. **Worker priority:** 4 rigload threads on 4 cores starved the training thread (step time
+   76 → 102 ms, 17 % data wait, 149 samples/s). Below-normal priority for the workers fixed it
+   (181); it is now the Loader default (`low_priority=True`). It costs the loader *alone* up
+   to 8 % at 16 threads (`step10_priority_ab_windows.log`), so `bench.py`, which has no
+   consumer, passes `low_priority=False`.
+3. **DALI hand-off:** DALI writes on its own CUDA stream and recycles its output buffers; the
+   adapter waits for it and copies, as DALI's PyTorch iterator does.
+
+DALI's loss ends a little higher than SPDL's on the same samples (6.30 vs 5.95, means of the
+last 20 of 600 steps; `step10_loss_check_*_linux.json`): its colour jitter is computed differently. Speed is the measure here,
+not accuracy.
 
 ## Numbers to beat
 

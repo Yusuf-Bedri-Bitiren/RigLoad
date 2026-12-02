@@ -40,6 +40,10 @@ pub struct LoaderConfig {
     /// Load LiDAR points, apply the 3D augmentation (yaw, scale, flip mirror) and re-project
     /// them into a sparse depth image. Needs `lidar` and `T_cam_lidar` in the manifest.
     pub lidar: bool,
+    /// Run worker threads below normal priority, so the consumer (the training loop) always
+    /// gets a CPU first. Training on 4 cores: 155 -> 181 samples/s (Step 10). Turn it off only
+    /// to measure the loader with nothing else running (then up to ~8 % faster at 16 threads).
+    pub low_priority: bool,
 }
 
 /// One collated batch. Buffers are contiguous, row-major:
@@ -73,6 +77,34 @@ pub struct Loader {
     next_epoch: u64,
 }
 
+/// One step below normal priority for the calling worker thread (`LoaderConfig::low_priority`):
+/// the training loop's thread, which launches the GPU work, then always gets a CPU first.
+/// Without it, 4 workers on 4 cores slowed a training step by a third (Step 10).
+fn lower_thread_priority() {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetCurrentThread() -> *mut core::ffi::c_void;
+            fn SetThreadPriority(thread: *mut core::ffi::c_void, priority: i32) -> i32;
+        }
+        const THREAD_PRIORITY_BELOW_NORMAL: i32 = -1;
+        // SAFETY: the pseudo-handle of the calling thread is always valid; failure is harmless.
+        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) };
+    }
+    #[cfg(target_os = "linux")]
+    {
+        unsafe extern "C" {
+            fn gettid() -> i32;
+            fn setpriority(which: i32, who: u32, prio: i32) -> i32;
+        }
+        const PRIO_PROCESS: i32 = 0; // with a thread id, Linux applies it to that thread only
+        // SAFETY: plain glibc calls on the calling thread; raising nice needs no privilege and
+        // failure is harmless.
+        unsafe { setpriority(PRIO_PROCESS, gettid() as u32, 5) };
+    }
+}
+
 impl Loader {
     pub fn new(samples: Vec<SampleMeta>, cfg: LoaderConfig) -> Result<Self> {
         if cfg.batch_size == 0 || cfg.num_threads == 0 || cfg.prefetch == 0 {
@@ -83,9 +115,15 @@ impl Loader {
         if let Some(a) = &cfg.augment {
             a.validate()?;
         }
+        let low = cfg.low_priority;
         let pool = ThreadPoolBuilder::new()
             .num_threads(cfg.num_threads)
             .thread_name(|i| format!("rigload-{i}"))
+            .start_handler(move |_| {
+                if low {
+                    lower_thread_priority();
+                }
+            })
             .build()
             .map_err(|e| Error::Loader(format!("cannot start thread pool: {e}")))?;
         Ok(Self {
@@ -454,6 +492,7 @@ mod tests {
             drop_last,
             augment: None,
             lidar: false,
+            low_priority: true,
         }
     }
 

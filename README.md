@@ -57,6 +57,12 @@ point-cloud support, so this comparison leaves LiDAR out.
 - With LiDAR, rigload is 2.2× the PyTorch DataLoader at equal parallelism with 6× less memory;
   its LiDAR path is 5.5× faster per sample than the NumPy version.
 
+- **In training** (ResNet-18 depth U-Net on the RTX 3050): at full size the GPU is the limit for
+  every loader; at 352×128, standing in for a faster GPU, rigload keeps the GPU busiest on 4 cores
+  (203 samples/s vs 190 torchvision, 163 DALI, which shares the GPU), while torchvision leads
+  with all 16 threads (195 vs 184). Worker threads run below normal priority by default so the
+  training loop always gets a CPU.
+
 ![throughput, nuScenes + LiDAR](bench/plots/nuscenes_throughput.png)
 
 **Reproduce:** get the data ([docs/DATA.md](docs/DATA.md)), build in release mode, then

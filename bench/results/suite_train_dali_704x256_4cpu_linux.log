@@ -1,0 +1,6 @@
+[/opt/dali/dali/util/nvml.h:264] nvmlDeviceGetCpuAffinityWithinScope/nvmlDeviceGetCpuAffinity is not supported on this platform, skipping CPU affinity setting.
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+[/opt/dali/dali/util/nvml.cc:156] CPU affinity requested by user or recommended by nvml setting does not meet allowed affinity for given DALI thread. Use taskset tool to check allowed affinity
+dali 704,256 workers=4 cpus=0,2,4,6 lidar=False: 61 samples/s, step p50 260 ms, data wait 2%, GPU util 93 %, loss (mean of 20 steps) 8.95 -> 7.74

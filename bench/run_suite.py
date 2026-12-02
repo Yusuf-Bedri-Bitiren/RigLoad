@@ -66,6 +66,38 @@ RUNS: dict[str, list[str]] = {
     "stage_profile_synthetic": ["cargo", "run", "--release", "-q", "-p", "rigload-core",
                                 "--example", "stage_profile", "--", SYN, "300", "640,192"],
 }
+# Step 10: training with each loader. Per loader its Step 9 setting on all threads (torchvision:
+# 4 workers, the most that fit in RAM next to training), and every loader at 4 workers / threads
+# pinned to one logical CPU per P-core. GPU-only ceiling on the RTX 3050 (bench/gpu_ceiling.py,
+# NCHW): ~68 samples/s at 704x256, ~226 at 352x128 (the faster-GPU proxy).
+FULL_WORKERS = {"rigload": 16, "torchvision": 4, "spdl": 8, "dali": 8}
+P_CORES = "0,2,4,6"
+
+
+def train_runs(loaders: list[str], suffix: str = "") -> dict[str, list[str]]:
+    runs = {}
+    for size, steps in (("704,256", "150"), ("352,128", "300")):
+        tag = size.replace(",", "x")
+        for name in loaders:
+            for cpu_tag, workers, pin in (("all", FULL_WORKERS[name], []),
+                                          ("4cpu", 4, ["--cpus", P_CORES])):
+                for lidar in ([False, True] if name in ("rigload", "torchvision") else [False]):
+                    key = f"train_{name}_{tag}_{cpu_tag}{'_lidar' if lidar else ''}{suffix}"
+                    runs[key] = [PY, str(ROOT / "bench" / "train.py"), "--loader", name,
+                                 "--manifest", NUS, "--out-size", size, "--steps", steps,
+                                 "--workers", str(workers), *pin,
+                                 *(["--lidar"] if lidar else [])]
+    # rigload thread count vs the training loop's own CPU need (352x128, where it shows)
+    for cpu_tag, workers, pin in (("all", 4, []), ("all", 8, []), ("4cpu", 2, ["--cpus", P_CORES]),
+                                  ("4cpu", 3, ["--cpus", P_CORES])):
+        key = f"train_rigload_352x128_{cpu_tag}_{workers}threads{suffix}"
+        runs[key] = [PY, str(ROOT / "bench" / "train.py"), "--loader", "rigload", "--manifest",
+                     NUS, "--out-size", "352,128", "--steps", "300", "--workers", str(workers),
+                     *pin]
+    return runs
+
+
+RUNS.update(train_runs(["rigload", "torchvision", "spdl"]))
 NUS_CAM = ["--manifest", NUS, "--out-size", "704,256", *COMMON]  # camera path, no LiDAR
 # WSL2 (Ubuntu 24.04) on the same laptop: DALI and dataio-rs ship Linux wheels only, so every
 # loader is re-run there and compared only with Linux numbers.
@@ -84,6 +116,7 @@ LINUX_RUNS: dict[str, list[str]] = {
     "torchvision_nuscenes_aug_lidar_linux": bench("--loader", "torchvision", "--workers",
                                                   "0,2,4,6,8", *NUS_AUG),
 }
+LINUX_RUNS.update(train_runs(["rigload", "torchvision", "spdl", "dali"], suffix="_linux"))
 if sys.platform == "linux":
     RUNS = LINUX_RUNS
 LOG_ONLY = {"stage_profile_nuscenes", "stage_profile_synthetic"}  # print a table, no JSON
