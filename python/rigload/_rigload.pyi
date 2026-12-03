@@ -63,7 +63,7 @@ class Loader:
     rows point_offsets[j]:point_offsets[j + 1].
 
     low_priority=True (default): worker threads run below normal priority, so the training
-    loop's own thread always gets a CPU (4 workers on 4 cores: 155 -> 181 samples/s in
+    loop's own thread always gets a CPU (4 workers on 4 cores: 149 -> 181 samples/s in
     training). Pass False only to benchmark the loader with no consumer."""
 
     def __init__(

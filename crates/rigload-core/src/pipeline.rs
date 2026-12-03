@@ -41,7 +41,7 @@ pub struct LoaderConfig {
     /// them into a sparse depth image. Needs `lidar` and `T_cam_lidar` in the manifest.
     pub lidar: bool,
     /// Run worker threads below normal priority, so the consumer (the training loop) always
-    /// gets a CPU first. Training on 4 cores: 155 -> 181 samples/s (Step 10). Turn it off only
+    /// gets a CPU first. Training on 4 cores: 149 -> 181 samples/s (Step 10). Turn it off only
     /// to measure the loader with nothing else running (then up to ~8 % faster at 16 threads).
     pub low_priority: bool,
 }

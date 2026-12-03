@@ -8,8 +8,11 @@ from rigload._rigload import (
     load_sample,
 )
 
+from importlib.metadata import version as _version
+
+__version__ = _version("rigload")
 __all__ = ["EpochIterator", "Loader", "augment_sample", "decode_depth", "decode_rgb", "hello",
-           "load_sample", "to_torch"]
+           "load_sample", "to_torch", "__version__"]
 
 
 def to_torch(batch: dict, pin_memory: bool = False) -> dict:

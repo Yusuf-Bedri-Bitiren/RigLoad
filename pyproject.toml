@@ -9,7 +9,25 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT OR Apache-2.0"
 dynamic = ["version"]
-dependencies = []
+dependencies = ["numpy>=1.24"]  # the Loader returns NumPy arrays (rust-numpy)
+authors = [{ name = "Yusuf Bedri Bitiren" }]
+keywords = ["data-loader", "lidar", "rgbd", "calibration", "pytorch", "rust", "autonomous-driving"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+[project.urls]
+Repository = "https://github.com/Yusuf-Bedri-Bitiren/RigLoad"
+Benchmarks = "https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/bench/results/README.md"
+Changelog = "https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # numpy + pillow: tools/gen_synthetic.py and its tests.
@@ -29,4 +47,5 @@ manifest-path = "crates/rigload-py/Cargo.toml"
 python-source = "python"
 module-name = "rigload._rigload"
 # Set only for maturin builds, so plain `cargo test` still links libpython normally.
-features = ["pyo3/extension-module"]
+# abi3-py311: one wheel per platform for every CPython >= 3.11 (stable ABI)
+features = ["pyo3/extension-module", "pyo3/abi3-py311"]

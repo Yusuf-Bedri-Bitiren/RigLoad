@@ -14,23 +14,52 @@ flip, yaw and scale.
   the pixel operations moved each point); on nuScenes, the LiDAR→camera chain matches the
   official devkit to 5e-10 px over 216,415 points.
 
-**Status:** v0.0.x, not on PyPI yet; build from source (below). Progress: [docs/PROGRESS.md](docs/PROGRESS.md).
+## Install
+
+```bash
+pip install rigload
+```
+
+Wheels for Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (x86_64), CPython 3.11+.
+Only NumPy is required; PyTorch is optional (`to_torch`). Status: 0.1.0, alpha
+([CHANGELOG](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/CHANGELOG.md), [API reference](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/API.md)).
+
+## Quickstart
+
+A manifest is a JSON Lines file, one sample per line (paths relative to it):
+
+```json
+{"id": "000001", "rgb": "rgb/000001.jpg", "depth": "depth/000001.png", "width": 1600, "height": 900,
+ "K": [[1266.4, 0, 816.3], [0, 1266.4, 491.5], [0, 0, 1]], "depth_scale": 256.0,
+ "lidar": "lidar/000001.bin", "lidar_dims": 5, "T_cam_lidar": [[...4x4...]]}
+```
+
+(one line per sample in the real file; `tools/nuscenes_manifest.py` builds one for nuScenes).
 
 ```python
 import rigload
+import torch
 
-loader = rigload.Loader("data/nuscenes/manifest.jsonl", batch_size=32, num_threads=8,
+loader = rigload.Loader("manifest.jsonl", batch_size=16, num_threads=6, seed=0,
                         augment=True, out_size=(704, 256), lidar=True)
-for batch in loader:            # NumPy: rgb (B,H,W,3), depth, K, points, T_cam_lidar, ...
-    t = rigload.to_torch(batch)  # zero-copy
+for epoch in range(10):
+    for batch in loader:                       # each iter() is a new, reshuffled epoch
+        t = rigload.to_torch(batch)            # zero-copy: rgb (B,H,W,3) uint8, depth, K, points...
+        x = t["rgb"].cuda(non_blocking=True).permute(0, 3, 1, 2).float().contiguous()
+        depth_m = t["depth"].cuda().int().float() / t["depth_scale"].cuda().float().view(-1, 1, 1)
+        # K, points, point_offsets and T_cam_lidar match the augmented image
+        ...
 ```
+
+Training tip: give rigload fewer threads than cores (it leaves the training loop a CPU; see
+[docs/API.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/API.md)).
 
 ## Benchmarks
 
 One laptop: Intel i5-12500H (12 cores / 16 threads), 15.7 GiB RAM, RTX 3050 Laptop 4 GB;
 Windows 11, and Ubuntu 24.04 under WSL2 for the Linux-only baselines. Batch 32, warm page
 cache, median of 5 repeats, samples/s (peak RSS). Every number, the method and the caveats are
-in [bench/results/README.md](bench/results/README.md).
+in [bench/results/README.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/bench/results/README.md).
 
 **nuScenes mini, augmentation + LiDAR, 704×256 (Windows)**
 
@@ -63,9 +92,9 @@ point-cloud support, so this comparison leaves LiDAR out.
   with all 16 threads (195 vs 184). Worker threads run below normal priority by default so the
   training loop always gets a CPU.
 
-![throughput, nuScenes + LiDAR](bench/plots/nuscenes_throughput.png)
+![throughput, nuScenes + LiDAR](https://raw.githubusercontent.com/Yusuf-Bedri-Bitiren/RigLoad/main/bench/plots/nuscenes_throughput.png)
 
-**Reproduce:** get the data ([docs/DATA.md](docs/DATA.md)), build in release mode, then
+**Reproduce:** get the data ([docs/DATA.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/DATA.md)), build in release mode, then
 
 ```powershell
 python bench/run_suite.py   # every run; skips finished ones, resumes after interruption
@@ -93,9 +122,9 @@ Synthetic RGB-D + LiDAR data (seeded; a 20-sample set is committed in `tests/fix
 .\.venv\Scripts\python.exe tools\gen_synthetic.py --out data\synthetic --n 1000 --seed 0
 ```
 
-Design notes: [docs/DESIGN.md](docs/DESIGN.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md);
-prior art: [docs/PRIOR_ART.md](docs/PRIOR_ART.md); environment: [docs/SETUP.md](docs/SETUP.md).
+Design notes: [docs/DESIGN.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/DESIGN.md); decisions: [docs/DECISIONS.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/DECISIONS.md);
+prior art: [docs/PRIOR_ART.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/PRIOR_ART.md); environment: [docs/SETUP.md](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/docs/SETUP.md).
 
 ## License
 
-Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option.
+Licensed under either of [Apache License 2.0](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/LICENSE-APACHE) or [MIT license](https://github.com/Yusuf-Bedri-Bitiren/RigLoad/blob/main/LICENSE-MIT), at your option.
